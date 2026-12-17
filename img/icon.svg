@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>НеВедусь</title>
+  <rect width="512" height="512" rx="112" fill="#F7F9FC"/>
+  <g stroke="#466EB4" stroke-opacity=".16" stroke-width="3">
+    <path d="M0 64H512M0 128H512M0 192H512M0 256H512M0 320H512M0 384H512M0 448H512"/>
+    <path d="M64 0V512M128 0V512M192 0V512M256 0V512M320 0V512M384 0V512M448 0V512"/>
+  </g>
+  <path d="M96 0V512" stroke="#EC6A7E" stroke-width="6"/>
+  <!-- крючок синими «чернилами» -->
+  <g fill="none" stroke="#1B379E" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" transform="translate(52 40) scale(.88)">
+    <circle cx="300" cy="118" r="24"/>
+    <path d="M300 142V300a82 82 0 0 1-164 0v-44"/>
+    <path d="M136 256l34 36"/>
+  </g>
+  <!-- обведено красной ручкой -->
+  <path d="M120 404C70 370 64 260 96 180S220 60 300 70s148 70 150 170-60 196-170 204-200-40-196-120c2-50 30-96 70-120"
+        fill="none" stroke="#D61F3C" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

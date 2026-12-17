@@ -1,0 +1,272 @@
+/*
+ * Движок сценариев. Сценарий — это граф шагов (данные в js/data/scenarios).
+ * Движок по очереди проигрывает шаги: показывает реплики мошенника
+ * в нужном «приложении», ждёт выбор, сохраняет решение и показывает разбор.
+ */
+(function (NV) {
+  'use strict';
+  var U = NV.util;
+
+  var ABORT = { abort: true };
+  var current = null;
+
+  function speed() {
+    if (window.NV_SPEED) return window.NV_SPEED; // ускорение для автотеста (tools/smoke-test.js)
+    if (NV.store.setting('fast')) return 0.35;
+    return U.reducedMotion() ? 0.5 : 1;
+  }
+
+  function newRun(sc) {
+    var run = {
+      sc: sc, dead: false,
+      apps: {}, appKey: null,
+      decisions: [], t0: Date.now(),
+      speed: speed,
+      sleep: function (ms) {
+        return U.sleep(ms).then(function () { if (run.dead) throw ABORT; });
+      },
+      check: function () { if (run.dead) throw ABORT; }
+    };
+    return run;
+  }
+
+  /** Остановить текущий сценарий (выход, переход на другой экран) */
+  function stop() {
+    if (!current) return;
+    current.dead = true;
+    Object.keys(current.apps).forEach(function (k) { try { current.apps[k].destroy(); } catch (e) { /* уже удалено */ } });
+    NV.dock.cancel();
+    NV.feedback.cancel();
+    NV.hunt.cancel();
+    NV.audio.stopAll();
+    current = null;
+  }
+
+  /** Каналы для статистики */
+  function channelOf(sc, step) {
+    if (step.channel) return step.channel;
+    var cfg = sc.apps[step.app];
+    if (cfg.type === 'call') return 'call';
+    if (cfg.type === 'browser') return 'web';
+    if (cfg.theme === 'sms') return 'sms';
+    if (cfg.theme === 'market') return 'market';
+    return 'messenger';
+  }
+
+  /** Экран сценария: ленточка с названием + область приложений */
+  function buildView(run) {
+    var sc = run.sc;
+    var exit = U.h('button', { class: 'scn-exit', type: 'button', html: NV.icon('x') + '<span>Выйти</span>' });
+    var bar = U.h('div', { class: 'scn-bar' },
+      U.h('span', { class: 'scn-bar-t' },
+        U.h('span', { class: 'scn-bar-n', text: 'Ситуация ' + sc.order + ' из ' + NV.data.scenarios.length }),
+        U.h('span', { class: 'scn-bar-name', text: sc.title })),
+      exit);
+    var apps = U.h('div', { class: 'scn-apps' });
+    var view = U.h('section', { class: 'view scn', 'aria-label': 'Ситуация: ' + sc.title }, bar, apps);
+    exit.addEventListener('click', function () {
+      NV.ui.confirm('Выйти из ситуации?', 'Решения в этой ситуации не сохранятся.', 'Выйти', 'Остаться').then(function (ok) {
+        if (ok) { stop(); NV.screens.map(); }
+      });
+    });
+    run.view = view;
+    run.appsEl = apps;
+    return view;
+  }
+
+  /** Переключение «приложения» внутри телефона */
+  async function ensureApp(run, key) {
+    if (run.appKey === key) return run.apps[key];
+    var cfg = run.sc.apps[key];
+    if (!cfg) throw new Error('Нет приложения ' + key);
+    Object.keys(run.apps).forEach(function (k) { run.apps[k].el.classList.add('app-hidden'); });
+    var app = run.apps[key];
+    if (!app) {
+      app = NV.apps[cfg.type].mount(run.appsEl, cfg, run);
+      run.apps[key] = app;
+    }
+    app.el.classList.remove('app-hidden');
+    app.el.classList.remove('app-enter'); void app.el.offsetWidth; app.el.classList.add('app-enter');
+    if (app.show) app.show();
+    run.appKey = key;
+    NV.phone.setStatusBar(app.sb);
+    await run.sleep(200);
+    return app;
+  }
+
+  function record(run, step, stepId, o, extra) {
+    var d = Object.assign({
+      step: stepId,
+      text: o.text,
+      v: o.v,
+      s: o.s,
+      w: o.w || 1,
+      tech: o.tech || [],
+      tag: o.tag || null,
+      ch: channelOf(run.sc, step),
+      timer: !!step.timer
+    }, extra || {});
+    run.decisions.push(d);
+    return d;
+  }
+
+  function fbOf(o) {
+    return { v: o.v, title: o.title, text: o.fb, tip: o.tip, flags: o.flags || [], tech: o.tech || [] };
+  }
+
+  /** Проиграть один шаг. Возвращает id следующего шага или 'end:…' */
+  async function playStep(run, stepId) {
+    var sc = run.sc;
+    var step = sc.steps[stepId];
+    if (!step) throw new Error('Нет шага ' + stepId);
+    var app = await ensureApp(run, step.app);
+    var banners = [];
+
+    /* входящий звонок */
+    if (step.ring) {
+      var canDecline = step.ring.decline !== undefined;
+      for (;;) {
+        var t0 = Date.now();
+        var res = await app.ring(canDecline);
+        run.check();
+        if (res === 'accept') { app.answer(); break; }
+        var dec = step.ring.decline;
+        record(run, step, stepId + ':ring', dec, { ms: Date.now() - t0, timer: false });
+        app.missed();
+        await NV.feedback.show({ view: run.view, root: run.appsEl, scn: sc, fb: fbOf(dec) });
+        run.check();
+        if (dec.next) return dec.next;
+        await run.sleep(900);
+        canDecline = false;
+      }
+    }
+
+    /* страница в браузере */
+    if (step.page) { await app.load(step.page); run.check(); }
+
+    /* реплики, сообщения, уведомления */
+    var items = step.items || [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.t === 'banner') {
+        await run.sleep((it.delay || 600) * run.speed());
+        banners.push(NV.phone.banner(run.appsEl, Object.assign({ persist: true }, it)));
+      } else {
+        await app.add(it);
+      }
+      run.check();
+    }
+
+    /* поиск признаков подделки */
+    if (step.hunt) {
+      var th = Date.now();
+      var hr = await NV.hunt.run({ root: app.el, host: run.appsEl, def: step.hunt });
+      run.check();
+      var ratio = hr.found / hr.total;
+      var v = NV.scoring.verdictFor(ratio);
+      record(run, step, stepId + ':hunt', {
+        text: 'Поиск признаков подделки: ' + hr.found + ' из ' + hr.total,
+        v: v, s: Math.round(ratio * 100) / 100, w: step.hunt.w || 1, tech: step.hunt.tech
+      }, { ms: Date.now() - th, hunt: true, huntDomain: hr.list.some(function (x) { return x.ok && /адрес|домен/i.test(x.label); }), timer: false });
+      var H = step.hunt.result || {};
+      await NV.feedback.show({
+        view: run.view, root: run.appsEl, scn: sc,
+        list: hr.list, markedEls: hr.markedEls,
+        fb: {
+          v: v,
+          score: hr.found + ' из ' + hr.total,
+          title: ratio === 1 ? (H.all || 'Вы нашли все признаки подделки') : 'Вы нашли ' + hr.found + ' ' + U.plural(hr.found, 'признак', 'признака', 'признаков') + ' из ' + hr.total,
+          text: H.text, tip: H.tip, tech: step.hunt.tech
+        }
+      });
+      run.check();
+    }
+
+    /* выбор действия */
+    if (step.options) {
+      var inSlot = !!app.dockSlot;
+      var asked = await NV.dock.ask({
+        host: app.dockSlot || run.appsEl,
+        inSlot: inSlot,
+        prompt: step.prompt,
+        options: step.options,
+        timer: step.timer,
+        timerLabel: step.timerLabel,
+        hangButton: app.hangButton,
+        onTimeout: function (k) {
+          var line = step.pressure && step.pressure[Math.min(k, step.pressure.length - 1)];
+          if (!line || run.dead) return null;
+          return app.add({ text: line, delay: 0 }).catch(function () { /* прервано */ });
+        }
+      });
+      run.check();
+      var o = asked.option;
+      record(run, step, stepId, o, { ms: asked.ms, timeouts: asked.timeouts });
+
+      if (o.say) { await app.say(o.say); run.check(); }
+      /* ответ собеседника сразу после выбора (до разбора) */
+      if (o.after) {
+        for (var j = 0; j < o.after.length; j++) { await app.add(o.after[j]); run.check(); }
+      }
+      if (o.hangup && app.end) { await app.end(); run.check(); }
+
+      await NV.feedback.show({ view: run.view, root: run.appsEl, scn: sc, fb: fbOf(o) });
+      run.check();
+      banners.forEach(function (b) { b.classList.remove('in'); setTimeout(function () { b.remove(); }, 300); });
+      return o.next;
+    }
+    banners.forEach(function (b) { b.remove(); });
+    return step.next;
+  }
+
+  var E = {
+    current: function () { return current; },
+    stop: stop,
+
+    start: async function (id) {
+      stop();
+      var sc = NV.data.byId[id];
+      if (!sc) return NV.screens.map();
+      var run = newRun(sc);
+      current = run;
+      try {
+        await NV.screens.briefing(sc, run);
+        run.check();
+        run.t0 = Date.now();
+        NV.ui.mount(buildView(run), 'forward');
+        NV.phone.setStatusBar('light');
+        await NV.phone.lockscreen(run.appsEl, sc.lock);
+        run.check();
+        var next = sc.start;
+        var guard = 0;
+        while (next.indexOf('end:') !== 0) {
+          next = await playStep(run, next);
+          run.check();
+          if (++guard > 40) throw new Error('Слишком длинный сценарий: проверьте граф');
+        }
+        var endingId = next.slice(4);
+        var ending = sc.endings[endingId];
+        var result = {
+          score: NV.scoring.scenarioScore(run.decisions),
+          ending: endingId,
+          kind: ending.kind,
+          decisions: run.decisions,
+          ms: Date.now() - run.t0,
+          at: Date.now()
+        };
+        NV.store.recordScenario(sc.id, result);
+        Object.keys(run.apps).forEach(function (k) { run.apps[k].destroy(); });
+        current = null;
+        NV.screens.ending(sc, result);
+      } catch (e) {
+        if (e === ABORT) return;
+        console.error(e);
+        stop();
+        NV.ui.toast('В сценарии произошла ошибка. Попробуйте начать его заново.', 'alert', 4000);
+        NV.screens.map();
+      }
+    }
+  };
+
+  NV.engine = E;
+})(window.NV = window.NV || {});

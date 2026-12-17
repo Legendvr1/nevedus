@@ -1,0 +1,115 @@
+/*
+ * Учебные «фальшивые» страницы внутри браузера.
+ * Все компании и сайты вымышлены. Поля только для вида: readonly,
+ * кнопки ничего не отправляют (см. js/apps/browser.js).
+ */
+
+.fp { font-family: var(--f-native); color: #1d1d22; font-size: 15px; line-height: 1.4; }
+.fp h1, .fp h2, .fp p { margin: 0; }
+.fp-field { display: grid; gap: 4px; font-size: 12.5px; color: #5c5f6a; }
+.fp-field input {
+  width: 100%; height: 44px; border-radius: 10px; border: 1px solid #D3D6DE;
+  padding: 0 12px; font: 16px var(--f-native); color: #1d1d22; background: #fff;
+}
+.fp-field input::placeholder { color: #A9ADB8; }
+.fp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fp-btn {
+  display: block; width: 100%; height: 50px; border: 0; border-radius: 12px;
+  font: 700 16px var(--f-native); color: #fff; cursor: pointer;
+}
+.fp-foot {
+  margin-top: 18px; padding: 12px 16px 16px; font-size: 11px; line-height: 1.35;
+  color: #8A8E99; border-top: 1px solid #ECEDF1; text-align: center;
+}
+
+/* ---------- 1. «ВсёТут»: юбилейная акция ---------- */
+.fp-prize { background: #FFF6EE; }
+.fpp-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #fff; box-shadow: 0 1px 0 #F0E2D5; }
+.fpp-logo { font: 800 21px/1 var(--f-native); letter-spacing: -.5px; color: #F0461B; padding: 2px; }
+.fpp-logo b { color: #1d1d22; }
+.fpp-badge { font-size: 12px; font-weight: 700; color: #8A3B00; background: #FFE07A; border-radius: 20px; padding: 4px 10px; }
+
+.fpp-hero { padding: 16px 16px 6px; text-align: center; background: radial-gradient(120% 70% at 50% 0%, #FFD8BF 0%, rgba(255, 216, 191, 0) 70%); }
+.fpp-kicker { font-size: 15px; font-weight: 700; color: #C7330C; }
+.fpp-prize { margin: 12px auto 0; display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; text-align: left; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 8px 24px rgba(240, 70, 27, .14); }
+.fpp-phone { width: 74px; height: 136px; margin: 0 auto; border-radius: 16px; background: linear-gradient(160deg, #3B3F55 0%, #12131A 100%); position: relative; box-shadow: inset 0 0 0 3px #555A70; }
+.fpp-phone i { position: absolute; inset: 7px; border-radius: 11px; background: linear-gradient(150deg, #FF9A62 0%, #F0461B 45%, #7B2FF2 100%); }
+.fpp-phone::after { content: ""; position: absolute; top: 11px; left: 50%; width: 18px; height: 5px; margin-left: -9px; border-radius: 3px; background: #12131A; }
+.fpp-prize h1 { font-size: 17px; line-height: 1.25; }
+.fpp-old { margin-top: 6px; color: #8A8E99; text-decoration: line-through; font-size: 14px; }
+.fpp-new { font: 800 30px/1.1 var(--f-native); color: #F0461B; }
+.fpp-timer { display: inline-block; margin: 14px auto 6px; padding: 8px 14px; border-radius: 12px; background: #1d1d22; color: #fff; font-size: 14px; }
+.fpp-timer b { font-variant-numeric: tabular-nums; color: #FFE07A; font-size: 17px; margin-left: 4px; }
+
+.fpp-proof { margin: 8px 16px 0; padding: 10px 12px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #3E4150; background: #fff; border-radius: 12px; border: 1px solid #F0E2D5; }
+.fpp-dot { width: 9px; height: 9px; border-radius: 50%; background: #23B26D; box-shadow: 0 0 0 4px rgba(35, 178, 109, .18); flex: none; }
+
+.fpp-form { margin: 14px 16px 0; padding: 16px; background: #fff; border-radius: 16px; display: grid; gap: 12px; box-shadow: 0 1px 0 #F0E2D5; }
+.fpp-form h2 { font-size: 18px; }
+.fpp-fee { font-size: 14px; color: #3E4150; background: #FFF1C9; border-radius: 10px; padding: 10px 12px; }
+.fp-prize .fp-btn { background: linear-gradient(90deg, #F0461B, #FF7A2E); box-shadow: 0 6px 16px rgba(240, 70, 27, .3); }
+.fpp-fine { font-size: 11px; color: #8A8E99; }
+.fpp-reviews { margin: 16px 16px 0; display: grid; gap: 8px; }
+.fpp-reviews h2 { font-size: 15px; }
+.fpp-review { background: #fff; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #3E4150; }
+.fpp-review b { display: block; color: #1d1d22; font-size: 13px; }
+.fpp-stars { color: #F2A900; letter-spacing: 1px; }
+
+/* ---------- 2. Конкурс рисунков ---------- */
+.fp-vote { background: #EEF4FB; }
+.fpv-top { padding: 14px 16px; background: linear-gradient(135deg, #2F5FD0, #6A8EF0); color: #fff; }
+.fpv-top b { display: block; font-size: 19px; line-height: 1.2; }
+.fpv-top span { font-size: 13px; opacity: .9; }
+.fpv-lead { padding: 12px 16px 4px; font-size: 13.5px; color: #4A5468; }
+.fpv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 16px; }
+.fpv-card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 0 #D9E2EF; }
+.fpv-card.is-friend { box-shadow: 0 0 0 2px #2F5FD0; }
+.fpv-art { height: 88px; position: relative; overflow: hidden; }
+.fpv-card p { padding: 8px 10px 0; font-size: 12.5px; line-height: 1.3; color: #4A5468; }
+.fpv-card p b { display: block; font-size: 13px; color: #1d1d22; }
+.fpv-votes { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px 10px; font-size: 12.5px; color: #4A5468; }
+.fpv-votes span { font-weight: 700; color: #2F5FD0; }
+.fpv-vbtn { font: 700 12px var(--f-native); color: #fff; background: #2F5FD0; border: 0; border-radius: 8px; padding: 5px 9px; }
+
+/* «детские рисунки» из простых фигур */
+.art-rink { background: linear-gradient(#BFD8F6 0 52%, #F4F8FF 52%); }
+.art-rink::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 10px; height: 26px; border-radius: 50%; background: #9CC7F0; }
+.art-rink::after { content: ""; position: absolute; left: 44%; bottom: 26px; width: 14px; height: 30px; border-radius: 7px 7px 2px 2px; background: #E04E6A; box-shadow: 22px 4px 0 -2px #2F5FD0; }
+.art-tree { background: linear-gradient(#1F3B73 0 70%, #F4F8FF 70%); }
+.art-tree::before { content: ""; position: absolute; left: 50%; bottom: 22px; margin-left: -24px; border: 24px solid transparent; border-bottom: 46px solid #2E9B5E; border-top: 0; }
+.art-tree::after { content: ""; position: absolute; left: 22%; top: 12px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 30px 8px #fff, 64px 2px #fff, 90px 14px #fff, 12px 26px #fff; }
+.art-snow { background: linear-gradient(#FFE3B8 0 60%, #fff 60%); }
+.art-snow::before { content: ""; position: absolute; left: 50%; bottom: 14px; margin-left: -18px; width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: 0 -26px 0 -7px #fff, inset -4px -4px 0 #E3E9F3; }
+.art-snow::after { content: ""; position: absolute; right: 18%; top: 12px; width: 22px; height: 22px; border-radius: 50%; background: #FFB238; }
+.art-house { background: linear-gradient(#7FA6E8 0 64%, #fff 64%); }
+.art-house::before { content: ""; position: absolute; left: 34%; bottom: 14px; width: 46px; height: 32px; background: #C8643B; box-shadow: inset 16px -12px 0 -6px #FFD66B; }
+.art-house::after { content: ""; position: absolute; left: 30%; bottom: 46px; border: 27px solid transparent; border-bottom: 22px solid #6B3A2A; border-top: 0; }
+
+.fpv-login { margin: 6px 16px 0; padding: 16px; border-radius: 16px; background: #fff; display: grid; gap: 12px; box-shadow: 0 6px 20px rgba(47, 95, 208, .14); }
+.fpv-login h2 { font-size: 17px; line-height: 1.25; }
+.fpv-login p { font-size: 13.5px; color: #4A5468; }
+.fpv-msgr { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #E9F5F7; color: #1E6C7A; font-weight: 600; font-size: 14px; }
+.fpv-msgr .ic { width: 22px; height: 22px; }
+.fp-vote .fp-btn { background: #2A8597; }
+
+/* ---------- 3. «Безопасная сделка» Барахолки (подделка) ---------- */
+.fp-deal { background: #F5F3FA; }
+.fpd-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #fff; box-shadow: 0 1px 0 #E6E1F2; }
+.fpd-logo { font: 800 19px/1 var(--f-native); color: #6E44D4; letter-spacing: -.3px; }
+.fpd-safe { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: #127A55; }
+.fpd-safe .ic { width: 16px; height: 16px; }
+.fpd-card { margin: 14px 16px 0; padding: 16px; border-radius: 16px; background: #fff; text-align: center; display: grid; gap: 4px; box-shadow: 0 1px 0 #E6E1F2; }
+.fpd-card .fpd-lbl { font-size: 13px; color: #6B6880; }
+.fpd-sum { font: 800 34px/1.1 var(--f-native); color: #1d1d22; }
+.fpd-item { font-size: 13.5px; color: #3E3B50; }
+.fpd-status { margin-top: 8px; padding: 9px 12px; border-radius: 10px; background: #E6F5EE; color: #11603F; font-size: 13px; text-align: left; display: flex; gap: 8px; align-items: flex-start; }
+.fpd-status .ic { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.fpd-form { margin: 12px 16px 0; padding: 16px; border-radius: 16px; background: #fff; display: grid; gap: 12px; box-shadow: 0 1px 0 #E6E1F2; }
+.fpd-form h2 { font-size: 16px; }
+.fpd-help { font-size: 11.5px; color: #8A8799; margin-top: -6px; }
+.fp-deal .fp-btn { background: #6E44D4; }
+.fpd-timer { margin: 12px 16px 0; text-align: center; font-size: 13px; color: #6B6880; }
+.fpd-timer b { color: #C2410C; font-variant-numeric: tabular-nums; }
+.fpd-trust { margin: 12px 16px 0; display: flex; justify-content: center; gap: 14px; font-size: 11.5px; color: #8A8799; }
+.fpd-trust span { display: flex; align-items: center; gap: 4px; }
+.fpd-trust .ic { width: 14px; height: 14px; }
