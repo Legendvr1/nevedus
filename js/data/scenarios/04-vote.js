@@ -24,7 +24,6 @@
     '    <label class="fp-field"><span>Код из Мессенджера</span><input inputmode="numeric" placeholder="_ _ _ _ _"></label>',
     '    <button class="fp-btn" type="button">Проголосовать</button>',
     '  </section>',
-    '  <footer class="fp-foot">Учебный макет тренажёра «НеВедусь». Конкурс и сайт вымышлены</footer>',
     '</div>'
   ].join('\n');
 

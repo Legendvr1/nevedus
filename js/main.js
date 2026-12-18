@@ -16,7 +16,7 @@
   function desk() {
     var cfg = NV.config;
     var foot = document.getElementById('deskFoot');
-    if (foot) foot.textContent = 'Учебно-исследовательский проект, ' + cfg.year + '. Все организации и люди в ситуациях вымышлены.';
+    if (foot) foot.textContent = 'Учебно-исследовательский проект, ' + cfg.year + '.';
     var url = U.siteUrl();
     if (url) {
       document.getElementById('deskQrCode').innerHTML = U.qrSvg(url);

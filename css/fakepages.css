@@ -1,6 +1,6 @@
 /*
  * Учебные «фальшивые» страницы внутри браузера.
- * Все компании и сайты вымышлены. Поля только для вида: readonly,
+ * Поля только для вида: readonly,
  * кнопки ничего не отправляют (см. js/apps/browser.js).
  */
 
@@ -29,11 +29,11 @@
 .fpp-logo b { color: #1d1d22; }
 .fpp-badge { font-size: 12px; font-weight: 700; color: #8A3B00; background: #FFE07A; border-radius: 20px; padding: 4px 10px; }
 
-.fpp-hero { padding: 16px 16px 6px; text-align: center; background: radial-gradient(120% 70% at 50% 0%, #FFD8BF 0%, rgba(255, 216, 191, 0) 70%); }
+.fpp-hero { padding: 16px 16px 6px; text-align: center; background: #FFF1E8; }
 .fpp-kicker { font-size: 15px; font-weight: 700; color: #C7330C; }
 .fpp-prize { margin: 12px auto 0; display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; text-align: left; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 8px 24px rgba(240, 70, 27, .14); }
-.fpp-phone { width: 74px; height: 136px; margin: 0 auto; border-radius: 16px; background: linear-gradient(160deg, #3B3F55 0%, #12131A 100%); position: relative; box-shadow: inset 0 0 0 3px #555A70; }
-.fpp-phone i { position: absolute; inset: 7px; border-radius: 11px; background: linear-gradient(150deg, #FF9A62 0%, #F0461B 45%, #7B2FF2 100%); }
+.fpp-phone { width: 74px; height: 136px; margin: 0 auto; border-radius: 16px; background: #22242C; position: relative; box-shadow: inset 0 0 0 3px #555A70; }
+.fpp-phone i { position: absolute; inset: 7px; border-radius: 11px; background: #E8542C; }
 .fpp-phone::after { content: ""; position: absolute; top: 11px; left: 50%; width: 18px; height: 5px; margin-left: -9px; border-radius: 3px; background: #12131A; }
 .fpp-prize h1 { font-size: 17px; line-height: 1.25; }
 .fpp-old { margin-top: 6px; color: #8A8E99; text-decoration: line-through; font-size: 14px; }
@@ -47,7 +47,7 @@
 .fpp-form { margin: 14px 16px 0; padding: 16px; background: #fff; border-radius: 16px; display: grid; gap: 12px; box-shadow: 0 1px 0 #F0E2D5; }
 .fpp-form h2 { font-size: 18px; }
 .fpp-fee { font-size: 14px; color: #3E4150; background: #FFF1C9; border-radius: 10px; padding: 10px 12px; }
-.fp-prize .fp-btn { background: linear-gradient(90deg, #F0461B, #FF7A2E); box-shadow: 0 6px 16px rgba(240, 70, 27, .3); }
+.fp-prize .fp-btn { background: #F0461B; }
 .fpp-fine { font-size: 11px; color: #8A8E99; }
 .fpp-reviews { margin: 16px 16px 0; display: grid; gap: 8px; }
 .fpp-reviews h2 { font-size: 15px; }
@@ -57,7 +57,7 @@
 
 /* ---------- 2. Конкурс рисунков ---------- */
 .fp-vote { background: #EEF4FB; }
-.fpv-top { padding: 14px 16px; background: linear-gradient(135deg, #2F5FD0, #6A8EF0); color: #fff; }
+.fpv-top { padding: 14px 16px; background: #2F5FD0; color: #fff; }
 .fpv-top b { display: block; font-size: 19px; line-height: 1.2; }
 .fpv-top span { font-size: 13px; opacity: .9; }
 .fpv-lead { padding: 12px 16px 4px; font-size: 13.5px; color: #4A5468; }

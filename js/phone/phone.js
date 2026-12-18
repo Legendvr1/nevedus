@@ -62,7 +62,10 @@
           U.h('div', { class: 'ls-time', text: n.clock || U.fmtClock() })
         ),
         U.h('div', { class: 'ls-notes' }, card),
-        U.h('p', { class: 'ls-hint' }, 'Нажмите на уведомление')
+        U.h('div', { class: 'ls-foot', 'aria-hidden': 'true' },
+          U.h('span', { class: 'ls-btn', html: NV.icon('flashlight') }),
+          U.h('p', { class: 'ls-hint', text: 'Нажмите на уведомление' }),
+          U.h('span', { class: 'ls-btn', html: NV.icon('camera') }))
       );
       host.appendChild(view);
       setTimeout(function () {

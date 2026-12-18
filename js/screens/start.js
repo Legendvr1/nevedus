@@ -34,15 +34,7 @@
       legend.classList.add('in');
     }, 500);
 
-    b.appendChild(U.h('p', { class: 'start-lead', text: 'Семь ситуаций: вам пишут, звонят и присылают ссылки. Вы решаете, как поступить, а после каждого решения видите, где был подвох и какой психологический приём на вас пробовали.' }));
-
-    /* Код участника */
-    var code = U.h('input', { class: 'field-input', id: 'pcode', type: 'text', maxlength: '24', autocomplete: 'off', placeholder: 'Например, У-07' });
-    code.value = st.participant || '';
-    b.appendChild(U.h('div', { class: 'field' },
-      U.h('label', { for: 'pcode', class: 'field-label', text: 'Код участника' }),
-      U.h('p', { class: 'field-help', text: 'Заполните, если проходите тренировку в рамках исследования. Можно оставить пустым.' }),
-      code));
+    b.appendChild(U.h('p', { class: 'start-lead', text: 'Ситуации из жизни: вам пишут, звонят и присылают ссылки. Вы решаете, как поступить, а после каждого решения видите, где был подвох и какой психологический приём на вас пробовали.' }));
 
     /* Самооценка */
     var chosen = st.self;
@@ -68,14 +60,14 @@
 
     startBtn = NV.ui.button(chosen ? 'Начать тренировку' : 'Оцените себя, чтобы начать', 'btn-primary btn-wide', function () {
       NV.audio.unlock();
-      NV.store.set({ participant: code.value.trim(), self: chosen, startedAt: NV.store.get().startedAt || Date.now() });
+      NV.store.set({ self: chosen, startedAt: NV.store.get().startedAt || Date.now() });
       var first = NV.data.scenarios[0];
       NV.engine.start(first.id);
     });
     startBtn.disabled = !chosen;
     view.appendChild(U.h('div', { class: 'tv-cta' }, startBtn));
 
-    b.appendChild(U.h('p', { class: 'fine', text: 'Около 15 минут. Ответы хранятся только на этом устройстве. Банки, магазины и люди в ситуациях вымышлены, совпадения случайны.' }));
+    b.appendChild(U.h('p', { class: 'fine', text: 'Ответы хранятся только на этом устройстве.' }));
 
     NV.ui.mount(view, 'none');
   };

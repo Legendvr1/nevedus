@@ -33,7 +33,7 @@
     if (sum.index === null) {
       b.appendChild(U.h('div', { class: 'empty' },
         U.h('p', { class: 'hand-note', text: 'Здесь появится ваш индекс защищённости' }),
-        U.h('p', { text: 'Пройдите хотя бы одну ситуацию, а лучше все семь и блиц: индекс получится точнее.' }),
+        U.h('p', { text: 'Пройдите хотя бы одну ситуацию, а лучше все и блиц: индекс получится точнее.' }),
         NV.ui.button('К тренировке', 'btn-primary btn-wide', function () { NV.screens.map(); })));
       NV.ui.mount(view, 'forward');
       return;
@@ -173,12 +173,7 @@
 
     /* --- действия --- */
     var acts = U.h('div', { class: 'res-actions' });
-    acts.appendChild(NV.ui.button('Скопировать результаты', 'btn-primary btn-wide', function () {
-      U.copy(NV.scoring.exportText(NV.scoring.summary())).then(function (ok) {
-        NV.ui.toast(ok ? 'Результаты скопированы. Отправьте их исследователю' : 'Не удалось скопировать: выделите текст вручную', ok ? 'check' : 'alert');
-      });
-    }, 'copy'));
-    acts.appendChild(NV.ui.button('Памятка для печати', 'btn-quiet btn-wide', function () { NV.screens.printMemo(sum); }, 'print'));
+    acts.appendChild(NV.ui.button('Памятка для печати', 'btn-primary btn-wide', function () { NV.screens.printMemo(sum); }, 'print'));
     acts.appendChild(NV.ui.button('Пройти заново', 'btn-quiet btn-wide', function () {
       NV.ui.confirm('Начать новую попытку?', 'Текущие результаты сохранятся в истории попыток.', 'Начать', 'Отмена').then(function (ok) {
         if (!ok) return;

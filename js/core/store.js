@@ -11,14 +11,13 @@
   function blank() {
     return {
       v: 1,
-      participant: '',
       self: null,          // самооценка до тренировки, 1–10
       startedAt: null,
       finishedAt: null,
       results: {},         // id сценария -> результат
       blitz: null,         // результат блица
       seenTech: [],        // встреченные приёмы (для справочника)
-      history: [],         // прошлые попытки: {date, index, self, participant}
+      history: [],         // прошлые попытки: {date, index, self}
       settings: { sound: true, voice: true, fast: false }
     };
   }
@@ -82,13 +81,13 @@
       var last = state.history[state.history.length - 1];
       var stamp = state.startedAt || Date.now();
       if (last && last.started === stamp) { last.index = index; last.date = Date.now(); }
-      else state.history.push({ started: stamp, date: Date.now(), index: index, self: state.self, participant: state.participant });
+      else state.history.push({ started: stamp, date: Date.now(), index: index, self: state.self });
       state.finishedAt = state.finishedAt || Date.now();
       write(state);
     },
     /** Новая попытка: прогресс очищается, история и настройки остаются */
     restart: function () {
-      var keep = { history: state.history, settings: state.settings, participant: state.participant, seenTech: state.seenTech };
+      var keep = { history: state.history, settings: state.settings, seenTech: state.seenTech };
       state = blank();
       Object.assign(state, keep);
       write(state);

@@ -37,7 +37,6 @@
     '    <div class="fpp-review"><b>Марина К. <span class="fpp-stars">★★★★★</span></b>Не верила, но приз пришёл через 3 дня!</div>',
     '    <div class="fpp-review"><b>Олег П. <span class="fpp-stars">★★★★★</span></b>Спасибо ВсёТут! Уже пользуюсь новым телефоном</div>',
     '  </section>',
-    '  <footer class="fp-foot">Учебный макет тренажёра «НеВедусь». Компания, сайт и акция вымышлены</footer>',
     '</div>'
   ].join('\n');
 

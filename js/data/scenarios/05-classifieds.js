@@ -28,7 +28,6 @@
     '  </section>',
     '  <p class="fpd-timer" data-flag="timer">Ссылка действительна ещё <b data-countdown="1799">30:00</b></p>',
     '  <div class="fpd-trust"><span>' + NV.icon('lock') + 'Защищено</span><span>' + NV.icon('badge') + 'Проверено</span></div>',
-    '  <footer class="fp-foot">Учебный макет тренажёра «НеВедусь». Сайт и сделка вымышлены</footer>',
     '</div>'
   ].join('\n');
 

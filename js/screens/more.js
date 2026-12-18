@@ -34,7 +34,7 @@
       U.h('div', { class: 'set-list' },
         toggle('Звуки и вибрация', 'Рингтон, сигналы сообщений', 'sound'),
         toggle('Озвучка голосом', voiceHint, 'voice', function (on) { if (!on) NV.audio.stopSpeak(); }),
-        toggle('Быстрые сообщения', 'Собеседник печатает быстрее: удобно для показа на защите', 'fast'))));
+        toggle('Быстрые сообщения', null, 'fast'))));
 
     /* поделиться */
     var url = U.siteUrl();
@@ -60,9 +60,8 @@
       U.h('dl', { class: 'about-dl' },
         U.h('dt', { text: 'Автор' }), U.h('dd', { text: cfg.author }),
         U.h('dt', { text: 'Руководитель' }), U.h('dd', { text: cfg.supervisor }),
-        U.h('dt', { text: 'Организация' }), U.h('dd', { text: cfg.school }),
-        U.h('dt', { text: 'Версия' }), U.h('dd', { text: cfg.version + ', ' + cfg.year })),
-      U.h('p', { class: 'fine', text: 'Все банки, магазины, сервисы, люди и номера в ситуациях вымышлены. Тренажёр не собирает и не отправляет данные: прогресс хранится только в браузере на этом устройстве.' })));
+        U.h('dt', { text: 'Организация' }), U.h('dd', { text: cfg.school })),
+      U.h('p', { class: 'fine', text: 'Тренажёр не собирает и не отправляет данные: прогресс хранится только в браузере на этом устройстве.' })));
 
     /* данные */
     b.appendChild(U.h('section', { class: 'block' },

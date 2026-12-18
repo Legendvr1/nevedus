@@ -108,8 +108,7 @@
         avgCalmMs: avg(calm),
         timeouts: all.reduce(function (a, d) { return a + (d.timeouts || 0); }, 0),
         totalMs: parts.reduce(function (a, p) { return a + (p.ms || 0); }, 0) + (st.blitz ? st.blitz.ms || 0 : 0),
-        self: st.self,
-        participant: st.participant
+        self: st.self
       };
     },
 
@@ -172,32 +171,6 @@
         { id: 'clean', icon: 'shield', name: 'Ни одной опасной ошибки', text: 'Все сценарии без опасных решений', ok: sum.scenariosDone === sum.scenariosTotal && sum.dangerCount === 0 }
       ];
       return list;
-    },
-
-    /** Текст для исследователя (копируется в буфер) */
-    exportText: function (sum) {
-      var st = NV.store.get();
-      var L = [];
-      L.push('НеВедусь: результаты тренировки');
-      L.push('Участник: ' + (st.participant || 'не указан'));
-      L.push('Дата: ' + U.fmtDateTime(Date.now()));
-      L.push('Индекс защищённости: ' + sum.index + '/100 (' + sum.level.name + ')');
-      L.push('Самооценка до тренировки: ' + (st.self !== null ? st.self + '/10' : 'нет'));
-      L.push('Сценарии: ' + sum.scenarios.map(function (p) { return p.title + ' ' + p.score; }).join('; '));
-      if (sum.blitz) L.push('Блиц: ' + sum.blitz.correct + ' из ' + sum.blitz.total);
-      L.push('Устойчивость к приёмам: ' + NV.data.techniques.map(function (t) {
-        var v = sum.byTech[t.id].pct; return t.short + ' ' + (v === null ? 'н/д' : v);
-      }).join('; '));
-      L.push('Опасных решений: ' + sum.dangerCount + '; рискованных: ' + (sum.mistakes.length - sum.dangerCount));
-      if (sum.avgMs) L.push('Среднее время решения: ' + (sum.avgMs / 1000).toFixed(1).replace('.', ',') + ' с' + (sum.avgTimedMs ? '; под таймером: ' + (sum.avgTimedMs / 1000).toFixed(1).replace('.', ',') + ' с' : ''));
-      L.push('Общее время: ' + U.fmtDuration(sum.totalMs));
-      // строка для таблицы (разделитель — точка с запятой)
-      var row = [st.participant || '', U.fmtDate(Date.now()), st.self !== null ? st.self : '', sum.index]
-        .concat(NV.data.scenarios.map(function (s) { return st.results[s.id] ? st.results[s.id].score : ''; }))
-        .concat([sum.blitz ? sum.blitz.correct : '', sum.dangerCount, sum.avgMs ? (sum.avgMs / 1000).toFixed(1).replace('.', ',') : '']);
-      L.push('');
-      L.push('Строка для таблицы: ' + row.join(';'));
-      return L.join('\n');
     }
   };
 

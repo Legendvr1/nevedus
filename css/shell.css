@@ -117,18 +117,17 @@ img, svg { display: block; }
   position: absolute; inset: 0;
   border-radius: 58px;
   padding: 12px;
-  background: linear-gradient(150deg, #2B3354 0%, #161B2E 55%, #0F1324 100%);
+  background: #18191C;
   box-shadow:
-    0 0 0 1.5px #3A4366 inset,
-    0 2px 0 1px rgba(255, 255, 255, .06) inset,
+    0 0 0 1.5px #3A3B40 inset,
     0 40px 80px -30px rgba(16, 22, 46, .55),
     0 18px 30px -18px rgba(16, 22, 46, .45);
 }
 /* боковые кнопки */
 .device-body::before, .device-body::after {
-  content: ""; position: absolute; width: 4px; border-radius: 2px; background: #252C49;
+  content: ""; position: absolute; width: 4px; border-radius: 2px; background: #2A2B30;
 }
-.device-body::before { left: -3px; top: 150px; height: 64px; box-shadow: 0 84px 0 #252C49; }
+.device-body::before { left: -3px; top: 150px; height: 64px; box-shadow: 0 84px 0 #2A2B30; }
 .device-body::after { right: -3px; top: 200px; height: 96px; }
 
 .screen {

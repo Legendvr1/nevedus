@@ -212,7 +212,6 @@ async function runSteps(page, device, tag) {
   await page.waitForTimeout(1200);
   if (tag) await shot(page, tag + '-00-start');
   await checkOverflow(page, 'старт');
-  await page.fill('#pcode', 'Т-01');
   await page.click('.scale-n:nth-child(8)');
   await page.click('.btn-primary.btn-wide');
 

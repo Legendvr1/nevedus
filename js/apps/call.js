@@ -45,10 +45,10 @@
       );
 
       var controls = U.h('div', { class: 'call-controls', hidden: true },
-        U.h('div', { class: 'call-mini', 'aria-hidden': 'true' },
-          U.h('span', { html: NV.icon('micoff') + '<i>Звук</i>' }),
-          U.h('span', { html: NV.icon('keypad') + '<i>Клавиши</i>' }),
-          U.h('span', { html: NV.icon('speaker') + '<i>Динамик</i>' })
+        U.h('div', { class: 'call-grid', 'aria-hidden': 'true' },
+          [['micoff', 'Звук выкл.'], ['keypad', 'Клавиши'], ['speaker', 'Динамик'], ['userplus', 'Добавить'], ['video', 'Видео'], ['users', 'Контакты']].map(function (b) {
+            return U.h('span', { html: '<b>' + NV.icon(b[0]) + '</b><i>' + b[1] + '</i>' });
+          })
         ),
         hang
       );
