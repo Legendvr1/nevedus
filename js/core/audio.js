@@ -34,6 +34,7 @@
   }
 
   var voiceCache = {};
+  var clipEl = null; // играющая готовая запись реплики
   var A = {
     /** Разблокировать звук после первого касания (политика автозапуска) */
     unlock: function () { if (soundOn()) ac(); },
@@ -121,6 +122,43 @@
      */
     speak: function (text, opts) {
       opts = opts || {};
+      if (NV.store.setting('voice') && !opts.female) {
+        var clip = A.clipFor(text);
+        if (clip) return A.playClip(clip).then(function (ok) { return ok || A.speakSynth(text, opts); });
+      }
+      return A.speakSynth(text, opts);
+    },
+    /**
+     * Мужские реплики звонков записаны заранее нейросетевыми голосами Piper
+     * (denis и dmitri, CC0): js/data/voice-clips.js хранит ключи готовых файлов.
+     * Ключ — FNV-1a по тексту реплики; если записи нет, говорит голос браузера.
+     */
+    clipFor: function (text) {
+      var list = NV.data && NV.data.voiceClips;
+      if (!list || !list.length) return null;
+      var h = 0x811C9DC5;
+      for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      var k = ('0000000' + h.toString(16)).slice(-8);
+      return list.indexOf(k) >= 0 ? 'audio/voice/' + k + '.mp3' : null;
+    },
+    playClip: function (src) {
+      return new Promise(function (resolve) {
+        try {
+          A.stopSpeak();
+          var a = new Audio(src);
+          clipEl = a;
+          var done = false;
+          var finish = function (ok) { if (!done) { done = true; if (clipEl === a) clipEl = null; resolve(ok); } };
+          a.onended = function () { finish(true); };
+          a.onerror = function () { finish(false); };
+          a.onpause = function () { if (!a.ended) finish(true); };
+          var p = a.play();
+          if (p && p.catch) p.catch(function () { finish(false); });
+        } catch (e) { resolve(false); }
+      });
+    },
+    speakSynth: function (text, opts) {
+      opts = opts || {};
       return new Promise(function (resolve) {
         if (!NV.store.setting('voice') || !A.canSpeak()) return resolve(false);
         try {
@@ -149,7 +187,10 @@
         } catch (e) { resolve(false); }
       });
     },
-    stopSpeak: function () { try { if (A.canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* ничего */ } },
+    stopSpeak: function () {
+      if (clipEl) { var a = clipEl; clipEl = null; try { a.pause(); } catch (e) { /* ничего */ } }
+      try { if (A.canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* ничего */ }
+    },
 
     stopAll: function () { A.stopRing(); A.stopSpeak(); }
   };

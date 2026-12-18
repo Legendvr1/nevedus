@@ -13,7 +13,9 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const fromHtml = [...html.matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|svg|png|webmanifest))"/g)].map((m) => m[1]);
 const fonts = fs.readdirSync(path.join(ROOT, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => 'fonts/' + f);
 const imgs = fs.readdirSync(path.join(ROOT, 'img')).map((f) => 'img/' + f);
-const assets = ['./', 'index.html', ...new Set([...fromHtml, ...fonts, ...imgs])];
+const voiceDir = path.join(ROOT, 'audio/voice');
+const voice = fs.existsSync(voiceDir) ? fs.readdirSync(voiceDir).filter((f) => f.endsWith('.mp3')).map((f) => 'audio/voice/' + f) : [];
+const assets = ['./', 'index.html', ...new Set([...fromHtml, ...fonts, ...imgs, ...voice])];
 
 const cfg = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
 const version = (cfg.match(/version:\s*'([^']+)'/) || [])[1] || '1';
