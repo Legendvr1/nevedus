@@ -39,6 +39,8 @@
     NV.feedback.cancel();
     NV.hunt.cancel();
     NV.audio.stopAll();
+    NV.phone.trainerBar(null);
+    NV.phone.setClock(null);
     current = null;
   }
 
@@ -53,25 +55,30 @@
     return 'messenger';
   }
 
-  /** Экран сценария: ленточка с названием + область приложений */
+  /** Экран сценария: телефон целиком отдан «приложениям»,
+      номер ситуации и выход — в строке тренажёра над телефоном */
   function buildView(run) {
     var sc = run.sc;
-    var exit = U.h('button', { class: 'scn-exit', type: 'button', html: NV.icon('x') + '<span>Выйти</span>' });
-    var bar = U.h('div', { class: 'scn-bar' },
-      U.h('span', { class: 'scn-bar-t' },
-        U.h('span', { class: 'scn-bar-n', text: 'Ситуация ' + sc.order + ' из ' + NV.data.scenarios.length }),
-        U.h('span', { class: 'scn-bar-name', text: sc.title })),
-      exit);
     var apps = U.h('div', { class: 'scn-apps' });
-    var view = U.h('section', { class: 'view scn', 'aria-label': 'Ситуация: ' + sc.title }, bar, apps);
-    exit.addEventListener('click', function () {
-      NV.ui.confirm('Выйти из ситуации?', 'Решения в этой ситуации не сохранятся.', 'Выйти', 'Остаться').then(function (ok) {
-        if (ok) { stop(); NV.screens.map(); }
-      });
-    });
+    var view = U.h('section', { class: 'view scn', 'aria-label': 'Ситуация: ' + sc.title }, apps);
     run.view = view;
     run.appsEl = apps;
     return view;
+  }
+
+  function showBar(run) {
+    var sc = run.sc;
+    var list = NV.data.list();
+    var pos = list.indexOf(NV.data.byId[sc.id]) + 1;
+    NV.phone.trainerBar({
+      label: pos ? 'Ситуация ' + pos + ' из ' + list.length : 'Ситуация',
+      title: sc.title,
+      onExit: function () {
+        NV.ui.confirm('Выйти из ситуации?', 'Решения в этой ситуации не сохранятся.', 'Выйти', 'Остаться').then(function (ok) {
+          if (ok) { stop(); NV.screens.map(); }
+        });
+      }
+    });
   }
 
   /** Переключение «приложения» внутри телефона */
@@ -104,7 +111,7 @@
       tech: o.tech || [],
       tag: o.tag || null,
       ch: channelOf(run.sc, step),
-      timer: !!step.timer
+      timer: !!NV.data.timerFor(step.timer)
     }, extra || {});
     run.decisions.push(d);
     return d;
@@ -125,9 +132,10 @@
     /* входящий звонок */
     if (step.ring) {
       var canDecline = step.ring.decline !== undefined;
+      var again = false;
       for (;;) {
         var t0 = Date.now();
-        var res = await app.ring(canDecline);
+        var res = await app.ring(canDecline, again);
         run.check();
         if (res === 'accept') { app.answer(); break; }
         var dec = step.ring.decline;
@@ -138,6 +146,7 @@
         if (dec.next) return dec.next;
         await run.sleep(900);
         canDecline = false;
+        again = true;
       }
     }
 
@@ -165,7 +174,7 @@
       var ratio = hr.found / hr.total;
       var v = NV.scoring.verdictFor(ratio);
       record(run, step, stepId + ':hunt', {
-        text: 'Поиск признаков подделки: ' + hr.found + ' из ' + hr.total,
+        text: (step.hunt.label || 'Поиск признаков подделки') + ': ' + hr.found + ' из ' + hr.total,
         v: v, s: Math.round(ratio * 100) / 100, w: step.hunt.w || 1, tech: step.hunt.tech
       }, { ms: Date.now() - th, hunt: true, huntDomain: hr.list.some(function (x) { return x.ok && /адрес|домен/i.test(x.label); }), timer: false });
       var H = step.hunt.result || {};
@@ -175,7 +184,7 @@
         fb: {
           v: v,
           score: hr.found + ' из ' + hr.total,
-          title: ratio === 1 ? (H.all || 'Вы нашли все признаки подделки') : 'Вы нашли ' + hr.found + ' ' + U.plural(hr.found, 'признак', 'признака', 'признаков') + ' из ' + hr.total,
+          title: ratio === 1 ? (H.all || 'Вы нашли все признаки') : 'Вы нашли ' + hr.found + ' ' + U.plural(hr.found, 'признак', 'признака', 'признаков') + ' из ' + hr.total,
           text: H.text, tip: H.tip, tech: step.hunt.tech
         }
       });
@@ -190,7 +199,7 @@
         inSlot: inSlot,
         prompt: step.prompt,
         options: step.options,
-        timer: step.timer,
+        timer: NV.data.timerFor(step.timer),
         timerLabel: step.timerLabel,
         hangButton: app.hangButton,
         onTimeout: function (k) {
@@ -221,12 +230,20 @@
 
   var E = {
     current: function () { return current; },
+    newRun: newRun,
+    ABORT: ABORT,
     stop: stop,
+    /** Чужой прогон (режим «Обычный день») тоже останавливается при уходе с экрана */
+    adopt: function (run) { stop(); current = run; },
+    release: function (run) { if (current === run) current = null; },
 
-    start: async function (id) {
+    /** opts: { audience } — пройти версию для другой аудитории (ссылка «Проверь родных») */
+    start: async function (id, opts) {
       stop();
-      var sc = NV.data.byId[id];
-      if (!sc) return NV.screens.map();
+      opts = opts || {};
+      var base = NV.data.byId[id];
+      if (!base) return NV.screens.map();
+      var sc = NV.data.instance(base, opts.audience, true);
       var run = newRun(sc);
       current = run;
       try {
@@ -234,6 +251,7 @@
         run.check();
         run.t0 = Date.now();
         NV.ui.mount(buildView(run), 'forward');
+        showBar(run);
         NV.phone.setStatusBar('light');
         await NV.phone.lockscreen(run.appsEl, sc.lock);
         run.check();
@@ -257,6 +275,8 @@
         NV.store.recordScenario(sc.id, result);
         Object.keys(run.apps).forEach(function (k) { run.apps[k].destroy(); });
         current = null;
+        NV.phone.trainerBar(null);
+        NV.phone.setClock(null);
         NV.screens.ending(sc, result);
       } catch (e) {
         if (e === ABORT) return;

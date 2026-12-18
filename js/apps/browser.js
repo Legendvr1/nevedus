@@ -30,6 +30,7 @@
       var tabs = U.h('span', { class: 'br-tabs', text: String(cfg.tabs || 4) });
       bar.appendChild(U.h('span', { class: 'br-home', html: NV.icon('home') }));
       bar.appendChild(addr);
+      bar.appendChild(U.h('span', { class: 'br-plus', html: NV.icon('plus') }));
       bar.appendChild(tabs);
       bar.appendChild(U.h('span', { class: 'br-more', html: NV.icon('more') }));
 
@@ -40,8 +41,6 @@
       root.appendChild(bar);
       root.appendChild(progress);
       root.appendChild(scroller);
-      root.appendChild(U.h('div', { class: 'br-nav', 'aria-hidden': 'true', html:
-        NV.icon('back') + NV.icon('chev') + NV.icon('share') + NV.icon('book') + NV.icon('tabs') }));
       host.appendChild(root);
 
       var countdowns = [];

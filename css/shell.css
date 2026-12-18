@@ -99,81 +99,105 @@ img, svg { display: block; }
 .desk-qr p { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
 .desk-foot { font-size: var(--t-xs); color: var(--ink-3); margin: 0; }
 
-/* ---------- Корпус ---------- */
+/* ---------- Корпус ----------
+   Обычный Android-смартфон: тонкая рамка, камера-«точка» в экране,
+   кнопки громкости и питания справа. Над корпусом — строка тренажёра
+   (номер ситуации и выход): она не часть телефона. */
 
 .device {
-  --dh: min(844px, calc(100dvh - 40px));
-  --dw: min(390px, calc(var(--dh) * 0.4621));
-  width: calc(var(--dw) + 24px);
-  height: calc(var(--dh) + 24px);
+  --tb-h: 48px;
+  --dh: min(830px, calc(100dvh - 40px - var(--tb-h)));
+  --dw: min(380px, calc(var(--dh) * 0.458));
+  width: calc(var(--dw) + 20px);
+  height: calc(var(--dh) + 20px + var(--tb-h));
   flex: none;
   position: relative;
 }
 @supports not (height: 100dvh) {
-  .device { --dh: min(844px, calc(100vh - 40px)); }
+  .device { --dh: min(830px, calc(100vh - 40px - var(--tb-h))); }
 }
 
 .device-body {
-  position: absolute; inset: 0;
-  border-radius: 58px;
-  padding: 12px;
-  background: #18191C;
+  position: absolute; left: 0; right: 0; bottom: 0; top: var(--tb-h);
+  border-radius: 46px;
+  padding: 10px;
+  background: #1C1D20;
   box-shadow:
-    0 0 0 1.5px #3A3B40 inset,
-    0 40px 80px -30px rgba(16, 22, 46, .55),
-    0 18px 30px -18px rgba(16, 22, 46, .45);
+    0 0 0 1px #3B3D42 inset,
+    0 0 0 3px #111214 inset,
+    0 30px 60px -30px rgba(16, 22, 46, .5);
 }
-/* боковые кнопки */
+/* кнопки питания и громкости — обе справа, как у Android */
 .device-body::before, .device-body::after {
-  content: ""; position: absolute; width: 4px; border-radius: 2px; background: #2A2B30;
+  content: ""; position: absolute; right: -3px; width: 3px; border-radius: 0 2px 2px 0; background: #2B2D31;
 }
-.device-body::before { left: -3px; top: 150px; height: 64px; box-shadow: 0 84px 0 #2A2B30; }
-.device-body::after { right: -3px; top: 200px; height: 96px; }
+.device-body::before { top: 170px; height: 54px; }
+.device-body::after { top: 250px; height: 96px; }
 
 .screen {
   position: relative;
   width: 100%; height: 100%;
-  border-radius: 46px;
+  border-radius: 36px;
   overflow: hidden;
   background: var(--paper);
   isolation: isolate;
   container-type: size;
 }
 
-/* ---------- Статус-бар (только в рамке) ---------- */
+/* ---------- Строка тренажёра над телефоном ---------- */
+
+.trainer-bar {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--tb-h);
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 2px 8px 6px;
+  font-family: var(--f-ui); color: var(--ink);
+}
+.tb-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.tb-n { font-size: 12px; color: var(--ink-3); }
+.tb-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-btn {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  height: 34px; padding: 0 12px 0 9px; border: 0; border-radius: 17px;
+  background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule);
+  font-size: 13px; font-weight: 600;
+}
+.tb-btn:hover { box-shadow: inset 0 0 0 1px #AEBBD6; }
+.tb-btn .ic { width: 16px; height: 16px; }
+
+/* ---------- Статус-бар Android (только в рамке) ---------- */
 
 .statusbar {
   position: absolute; z-index: 60; top: 0; left: 0; right: 0;
-  height: 50px;
+  height: 32px;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 6px 30px 0 36px;
+  padding: 2px 20px 0 22px;
   font-family: var(--f-native);
-  font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
-  color: var(--sb-color, var(--ink));
+  font-size: 13.5px; font-weight: 500; letter-spacing: .01em;
+  color: var(--sb-color, #1F1F1F);
   pointer-events: none;
   transition: color .3s;
+  font-variant-numeric: tabular-nums;
 }
-.sb-island {
-  position: absolute; left: 50%; top: 11px; transform: translateX(-50%);
-  width: 112px; height: 32px; border-radius: 20px; background: #05070D;
+.sb-cam {
+  position: absolute; left: 50%; top: 9px; margin-left: -6px;
+  width: 12px; height: 12px; border-radius: 50%; background: #0B0C0E;
+  box-shadow: 0 0 0 2px #17181B;
 }
-.sb-icons { display: flex; align-items: center; gap: 6px; }
+.sb-icons { display: flex; align-items: center; gap: 5px; }
 .sb-icons svg { fill: currentColor; }
-.sb-batt {
-  width: 25px; height: 12px; border-radius: 4px;
-  border: 1.5px solid currentColor; opacity: .9; padding: 1.5px; position: relative;
-}
-.sb-batt::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; }
-.sb-batt span { display: block; height: 100%; width: 76%; background: currentColor; border-radius: 1.5px; }
 
 .screen[data-sb="light"] { --sb-color: #fff; }
 
-.home-indicator {
-  position: absolute; z-index: 70; bottom: 8px; left: 50%; transform: translateX(-50%);
-  width: 134px; height: 5px; border-radius: 3px; background: var(--hi-color, rgba(26, 35, 64, .85));
+.nav-pill {
+  position: absolute; z-index: 70; bottom: 7px; left: 50%; margin-left: -54px;
+  width: 108px; height: 4px; border-radius: 2px; background: var(--pill-color, rgba(31, 31, 31, .55));
   pointer-events: none;
 }
-.screen[data-sb="light"] .home-indicator { --hi-color: rgba(255, 255, 255, .85); }
+.screen[data-sb="light"] .nav-pill { --pill-color: rgba(255, 255, 255, .7); }
+@media (prefers-color-scheme: dark) {
+  .screen[data-sb="page"] { --sb-color: #E4E9F5; }
+  .screen[data-sb="page"] .nav-pill { --pill-color: rgba(255, 255, 255, .6); }
+}
 
 /* ---------- Слои ---------- */
 
@@ -183,8 +207,8 @@ img, svg { display: block; }
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
   background: var(--paper);
-  --top-safe: 50px;   /* место под статус-бар */
-  --bottom-safe: 22px;/* место под полоску «домой» */
+  --top-safe: 32px;   /* место под статус-бар */
+  --bottom-safe: 18px;/* место под полоску жестов */
 }
 .view.enter { animation: view-in calc(.32s * var(--speed)) var(--ease-out) both; }
 .view.enter-back { animation: view-in-back calc(.32s * var(--speed)) var(--ease-out) both; }
@@ -197,7 +221,7 @@ img, svg { display: block; }
 .overlay > * { pointer-events: auto; }
 
 .toasts {
-  position: absolute; z-index: 80; left: 12px; right: 12px; top: 58px;
+  position: absolute; z-index: 80; left: 12px; right: 12px; top: 40px;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   pointer-events: none;
 }
@@ -222,15 +246,23 @@ img, svg { display: block; }
 @media (max-width: 540px), (max-height: 560px) {
   body { background: var(--paper); }
   .desk { padding: 0; display: block; }
-  .device { width: 100%; height: 100vh; height: 100dvh; }
-  .device-body { border-radius: 0; padding: 0; background: none; box-shadow: none; }
+  .device { width: 100%; height: 100vh; height: 100dvh; display: flex; flex-direction: column; --tb-h: 0px; }
+  .trainer-bar {
+    position: relative; height: auto; flex: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px 6px 14px;
+    background: var(--ink); color: #fff;
+  }
+  .trainer-bar .tb-n { color: rgba(255, 255, 255, .65); }
+  .trainer-bar .tb-btn { height: 30px; background: rgba(255, 255, 255, .12); color: #fff; box-shadow: none; }
+  .device-body { position: relative; inset: auto; flex: 1; min-height: 0; border-radius: 0; padding: 0; background: none; box-shadow: none; }
   .device-body::before, .device-body::after { display: none; }
   .screen { border-radius: 0; }
-  .statusbar, .home-indicator { display: none; }
+  .statusbar, .nav-pill { display: none; }
   .view {
     --top-safe: env(safe-area-inset-top, 0px);
     --bottom-safe: env(safe-area-inset-bottom, 0px);
   }
+  .device:has(.trainer-bar:not([hidden])) .view { --top-safe: 0px; }
   .toasts { top: calc(env(safe-area-inset-top, 0px) + 10px); }
 }
 

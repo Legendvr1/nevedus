@@ -3,8 +3,10 @@
  * Сквозной автотест тренажёра в браузере (Playwright + Chromium).
  *   node tools/smoke-test.js [--shots папка] [--policy best|worst|random] [--only mobile|desktop]
  *
- * Открывает index.html как файл (file://), проходит все ситуации, блиц
- * и экран итогов, нажимает на всё, что нажал бы человек, и проверяет:
+ * Открывает index.html как файл (file://), выбирает вариант тренажёра
+ * (телефон — школьник, компьютер — взрослый), проходит все ситуации, блиц,
+ * «Обычный день», экран итогов и страницу «Проверь родных».
+ * Нажимает на всё, что нажал бы человек, и проверяет:
  *  - нет ошибок JavaScript и сообщений об ошибках в консоли;
  *  - каждая ситуация доходит до концовки, а разбор появляется после каждого выбора;
  *  - элементы не вылезают за ширину экрана телефона;
@@ -41,7 +43,7 @@ async function checkOverflow(page, where) {
     const scr = document.getElementById('screen').getBoundingClientRect();
     const out = [];
     document.querySelectorAll('#screen *').forEach((el) => {
-      if (el.closest('.app-hidden, .pen-mark, svg, [hidden]')) return;
+      if (el.closest('.app-hidden, .mk-layer, svg, [hidden]')) return;
       const st = getComputedStyle(el);
       if (st.position === 'fixed' || st.visibility === 'hidden' || st.display === 'none') return;
       const r = el.getBoundingClientRect();
@@ -110,11 +112,12 @@ async function playScenario(page, id, policy, tag) {
       if (tag) await shot(page, tag + '-' + id + '-hunt');
       if (policy !== 'worst') {
         // сначала ложная цель, затем все настоящие
-        const decoy = await page.$('.browser:not(.app-hidden) [data-decoy]');
+        const APP = '.scn-apps > .app:not(.app-hidden)';
+        const decoy = await page.$(APP + ' [data-decoy]');
         if (decoy) { await decoy.click(); await page.waitForTimeout(200); }
-        const n = await page.$$eval('.browser:not(.app-hidden) [data-hunt]', (els) => els.length);
+        const n = await page.$$eval(APP + ' [data-hunt]', (els) => els.length);
         for (let i = 0; i < n; i++) {
-          await page.locator('.browser:not(.app-hidden) [data-hunt]').nth(i).click();
+          await page.locator(APP + ' [data-hunt]').nth(i).click();
           await page.waitForTimeout(120);
         }
         const cnt = await page.textContent('.hunt-count');
@@ -146,7 +149,7 @@ async function playScenario(page, id, policy, tag) {
       }
       // флаги из разбора должны быть найдены на экране
       const missing = await page.$$eval('.fb-flags li', (lis) => lis.length);
-      const marked = await page.$$eval('.pen-marked', (els) => els.length);
+      const marked = await page.$$eval('.mk-num', (els) => els.length);
       if (missing > 0 && marked === 0) problems.push(id + ': разбор с флагами, но на экране ничего не обведено');
       await checkOverflow(page, id + ' разбор');
       await page.click('.fb-next');
@@ -171,7 +174,12 @@ async function playBlitz(page, tag) {
     await page.waitForSelector('.bz-card:not(.static)');
     if (tag && i === 0) await shot(page, tag + '-blitz-1-card');
     // правильный ответ на половину карточек, чтобы проверить оба исхода
-    const scam = await page.evaluate((i) => NV.data.blitz[i] && NV.data.blitz[i].scam, i);
+    const scam = await page.evaluate(() => {
+      const ctx = document.querySelector('.bz-ctx').textContent;
+      const c = NV.data.blitzList().find((x) => x.ctx === ctx);
+      return c ? c.scam : null;
+    });
+    if (scam === null) problems.push('блиц: карточка не найдена по обстановке');
     const right = i % 3 !== 0;
     await page.click((scam === right) ? '.bz-scam' : '.bz-safe');
     await page.waitForSelector('.bz-result');
@@ -212,10 +220,14 @@ async function runSteps(page, device, tag) {
   await page.waitForTimeout(1200);
   if (tag) await shot(page, tag + '-00-start');
   await checkOverflow(page, 'старт');
+  await page.click('.who-b:nth-child(' + (device.aud === 'teen' ? 1 : 2) + ')');
   await page.click('.scale-n:nth-child(8)');
+  if (tag) await shot(page, tag + '-01-start-filled');
   await page.click('.btn-primary.btn-wide');
 
-  const ids = await page.evaluate(() => NV.data.scenarios.map((s) => s.id));
+  const ids = await page.evaluate(() => NV.data.list().map((s) => s.id));
+  const expected = device.aud === 'teen' ? 12 : 11;
+  if (ids.length !== expected) problems.push(device.name + ': ситуаций для варианта ' + device.aud + ' ' + ids.length + ', ожидалось ' + expected);
   const policies = POLICY === 'mixed' ? ['best', 'worst', 'random'] : [POLICY];
   const scores = [];
   for (let i = 0; i < ids.length; i++) {
@@ -259,21 +271,111 @@ async function runSteps(page, device, tag) {
   if (tag) await shot(page, tag + '-map');
   await checkOverflow(page, 'карта');
 
+  await playDay(page, tag);
+  await playShare(page, tag);
+  await checkSettings(page, tag);
+
   // сохранение прогресса после перезагрузки
   await page.reload();
   await page.waitForSelector('.map-list');
   const done = await page.$$eval('.map-item.done', (e) => e.length);
   if (done < ids.length + 1) problems.push(device.name + ': после перезагрузки пройдено ' + done + ' из ' + (ids.length + 1));
 
-  // прямая ссылка на ситуацию
+  // прямые ссылки на ситуацию: короткая и из «Проверь родных»
   await page.goto(URL + '#prize');
   await page.waitForSelector('.brief-title');
+  const other = device.aud === 'teen' ? 'adult' : 'teen';
+  await page.goto(URL + '#s/mom/' + other);
+  await page.reload();
+  await page.waitForSelector('.brief-title');
+  const t = await page.textContent('.brief-title');
+  const want = other === 'adult' ? 'Сын с чужого номера' : 'Мама с чужого номера';
+  if (t.trim() !== want) problems.push(device.name + ': ссылка #s/mom/' + other + ' открыла «' + t + '»');
+}
+
+/** «Обычный день»: пройти день целиком, выбирая варианты наугад */
+async function playDay(page, tag) {
+  await page.click('.map-day');
+  await page.waitForSelector('.day-brief .tv-cta .btn-primary');
+  if (tag) await shot(page, tag + '-day-0-brief');
+  await page.click('.day-brief .tv-cta .btn-primary');
+  const t0 = Date.now();
+  let n = 0, fb = 0;
+  for (let guard = 0; guard < 120; guard++) {
+    const state = await (await page.waitForFunction(() => {
+      if (document.querySelector('.day-end')) return 'end';
+      if (document.querySelector('.fb-sheet.in:not(.out)')) return 'fb';
+      if (document.querySelector('.call.is-ringing .call-accept')) return 'ring';
+      if (document.querySelector('.dock.in:not(.decided) .opt') && !document.querySelector('.fb-sheet')) return 'opts';
+      if (document.querySelector('.lockscreen:not([hidden]):not(.unlock) .ls-note.in')) return 'note';
+      return false;
+    }, null, { timeout: 60000, polling: 120 })).jsonValue();
+    if (state === 'end') break;
+    if (state === 'note') { if (tag && n === 0) await shot(page, tag + '-day-1-lock'); await page.click('.lockscreen:not(.unlock) .ls-note.in'); await page.waitForTimeout(400); continue; }
+    if (state === 'ring') { if (tag) await shot(page, tag + '-day-ring'); await page.click('.call.is-ringing .call-accept'); continue; }
+    if (state === 'opts') {
+      if (tag && n === 0) await shot(page, tag + '-day-2-choice');
+      const btns = page.locator('.dock.in:not(.decided) .opt');
+      await btns.nth(Math.floor(Math.random() * await btns.count())).click();
+      n++;
+      continue;
+    }
+    if (state === 'fb') {
+      fb++;
+      if (tag && fb <= 2) { await page.waitForTimeout(900); await shot(page, tag + '-day-3-feedback-' + fb); }
+      await checkOverflow(page, 'день, разбор');
+      await page.click('.fb-next');
+      await page.waitForFunction(() => !document.querySelector('.fb-sheet'), null, { timeout: 5000 });
+    }
+  }
+  await page.waitForSelector('.day-end .end-score-n');
+  await checkOverflow(page, 'итоги дня');
+  if (tag) await shot(page, tag + '-day-4-end');
+  const r = await page.evaluate(() => NV.store.get().day);
+  const total = r && r.last ? r.last.scams + r.last.normals : 0;
+  if (!r || !r.last) problems.push('день: результат не сохранён');
+  else if (fb !== total) problems.push('день: событий ' + total + ', а разборов ' + fb);
+  log('    день: событий ' + total + ', ловушек замечено ' + (r && r.last ? r.last.caught + ' из ' + r.last.scams : '?') + ', баллы ' + (r && r.last ? r.last.score : '?') + ', ' + ((Date.now() - t0) / 1000).toFixed(1) + ' с');
+  await page.click('.day-end .btn-quiet:has-text("К списку")');
+  await page.waitForSelector('.map-list');
+}
+
+/** «Проверь родных»: ссылка и QR-код для другого человека */
+async function playShare(page, tag) {
+  await page.click('.tv-head button[aria-label^="Проверь родных"]');
+  await page.waitForSelector('.share .qr svg');
+  await checkOverflow(page, 'проверь родных');
+  if (tag) await shot(page, tag + '-share');
+  const opts = await page.$$eval('.share-select option', (o) => o.length);
+  if (opts !== 12) problems.push('проверь родных: для взрослого ' + (opts - 1) + ' ситуаций вместо 11');
+  await page.click('.share .seg-b:has-text("Школьнику")');
+  await page.selectOption('.share-select', 'skins');
+  const u = await page.textContent('.qr-url');
+  if (!/#s\/skins\/teen$/.test(u)) problems.push('проверь родных: неверная ссылка ' + u);
+  await page.click('.tv-head .tv-back, .tv-back');
+  await page.waitForSelector('.map-list');
+}
+
+/** Настройки: сложность меняется и сохраняется */
+async function checkSettings(page, tag) {
+  await page.click('.tv-head button[aria-label^="Настройки"]');
+  await page.waitForSelector('.seg-b:has-text("Спокойно")');
+  await page.click('.seg-b:has-text("Спокойно")');
+  const lv = await page.evaluate(() => NV.store.setting('level'));
+  if (lv !== 'calm') problems.push('настройки: сложность не сохранилась (' + lv + ')');
+  const timer = await page.evaluate(() => NV.data.timerFor(20));
+  if (timer !== 0) problems.push('настройки: на спокойном уровне остался таймер');
+  await checkOverflow(page, 'настройки');
+  if (tag) await shot(page, tag + '-settings');
+  await page.click('.seg-b:has-text("Обычно")');
+  await page.click('.tv-back');
+  await page.waitForSelector('.map-list');
 }
 
 (async () => {
   const devices = [
-    { name: 'mobile', ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, isMobile: true, hasTouch: true, locale: 'ru-RU' } },
-    { name: 'desktop', ctx: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1, locale: 'ru-RU' } }
+    { name: 'mobile', aud: 'teen', ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, isMobile: true, hasTouch: true, locale: 'ru-RU' } },
+    { name: 'desktop', aud: 'adult', ctx: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1, locale: 'ru-RU' } }
   ].filter((d) => !ONLY || d.name === ONLY);
   for (const d of devices) {
     try { await run(d); } catch (e) { problems.push(d.name + ': тест прервался: ' + e.message.split('\n')[0]); }

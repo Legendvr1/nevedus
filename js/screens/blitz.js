@@ -18,14 +18,14 @@
     } else {
       body = U.h('p', { class: 'bz-text', text: c.text });
     }
-    return U.h('div', { class: 'bz-content bz-' + c.kind },
+    return U.h('div', { class: 'bz-content bz-k-' + c.kind },
       U.h('div', { class: 'bz-from', html: NV.icon(icon) + '<span><small>' + kindName + '</small>' + U.esc(c.from) + '</span>' }),
       body);
   }
 
   NV.screens.blitz = function () {
     NV.engine.stop();
-    var cards = U.shuffle(NV.data.blitz);
+    var cards = U.shuffle(NV.data.blitzList());
     var i = 0, answers = [], t0 = Date.now(), tCard = 0;
 
     var counter = U.h('span', { class: 'bz-count' });
@@ -138,7 +138,7 @@
       if (wrong.length) {
         var ul = U.h('ul', { class: 'bz-wrong' });
         wrong.forEach(function (a) {
-          var c = NV.data.blitz.find(function (x) { return x.id === a.id; });
+          var c = NV.data.blitzList().find(function (x) { return x.id === a.id; });
           ul.appendChild(U.h('li', { class: c.scam ? 'is-scam' : 'is-safe' },
             U.h('b', { text: c.from }),
             U.h('small', { text: c.scam ? 'Это были мошенники, а вы ответили «безопасно»' : 'Это было безопасно, а вы ответили «мошенники»' }),

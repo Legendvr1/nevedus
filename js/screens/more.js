@@ -36,6 +36,35 @@
         toggle('Озвучка голосом', voiceHint, 'voice', function (on) { if (!on) NV.audio.stopSpeak(); }),
         toggle('Быстрые сообщения', null, 'fast'))));
 
+    /* кто проходит и сложность */
+    var st = NV.store.get();
+    function seg(items, cur, onPick) {
+      var box = U.h('div', { class: 'seg', role: 'radiogroup' });
+      items.forEach(function (it) {
+        var b = U.h('button', { class: 'seg-b' + (it.id === cur ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': it.id === cur ? 'true' : 'false', text: it.name });
+        b.addEventListener('click', function () {
+          U.$$('.seg-b', box).forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
+          b.classList.add('on'); b.setAttribute('aria-checked', 'true');
+          onPick(it.id);
+        });
+        box.appendChild(b);
+      });
+      return box;
+    }
+    var lvText = U.h('p', { class: 'block-sub', text: NV.data.level().text + '.' });
+    b.appendChild(U.h('section', { class: 'block', 'aria-label': 'Кто проходит и сложность' },
+      U.h('h2', { text: 'Кто проходит' }),
+      seg([NV.data.AUDIENCES.teen, NV.data.AUDIENCES.adult], st.audience, function (id) {
+        NV.store.set({ audience: id });
+        NV.ui.toast('Ситуации подобраны для варианта «' + NV.data.AUDIENCES[id].short + '»', 'check');
+      }),
+      U.h('h2', { text: 'Сложность' }),
+      seg([NV.data.LEVELS.calm, NV.data.LEVELS.normal, NV.data.LEVELS.hard], NV.store.setting('level'), function (id) {
+        NV.store.setting('level', id);
+        lvText.textContent = NV.data.level().text + '.';
+      }),
+      lvText));
+
     /* поделиться */
     var url = U.siteUrl();
     var share = U.h('section', { class: 'block' }, U.h('h2', { text: 'Открыть на телефоне' }));
@@ -45,9 +74,7 @@
         U.h('div', { class: 'qr-txt' },
           U.h('p', { text: 'Наведите камеру телефона на код или отправьте ссылку.' }),
           U.h('p', { class: 'qr-url', text: url }))));
-      share.appendChild(NV.ui.button('Скопировать ссылку', 'btn-quiet btn-wide', function () {
-        U.copy(url).then(function (ok) { NV.ui.toast(ok ? 'Ссылка скопирована' : 'Не удалось скопировать', ok ? 'check' : 'alert'); });
-      }, 'link'));
+      share.appendChild(NV.ui.button('Проверь родных: отправить ситуацию', 'btn-quiet btn-wide', function () { NV.screens.share(); }, 'share'));
     } else {
       share.appendChild(U.h('p', { class: 'block-text', text: 'Тренажёр открыт как файл. Опубликуйте его (например, на GitHub Pages) или укажите адрес в js/config.js, и здесь появится QR-код.' }));
     }

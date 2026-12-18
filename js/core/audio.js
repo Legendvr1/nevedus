@@ -33,6 +33,7 @@
     o.start(t); o.stop(t + dur + 0.05);
   }
 
+  var voiceCache = {};
   var A = {
     /** Разблокировать звук после первого касания (политика автозапуска) */
     unlock: function () { if (soundOn()) ac(); },
@@ -45,6 +46,10 @@
       if (!soundOn()) return;
       tone(1046, 0, 0.12, 0.07); tone(1318, 0.12, 0.12, 0.07); tone(1568, 0.24, 0.2, 0.06);
       A.vibrate([120, 80, 120]);
+    },
+    sent: function () {
+      if (!soundOn()) return;
+      tone(1500, 0, 0.06, 0.04);
     },
     good: function () {
       if (!soundOn()) return;
@@ -84,8 +89,35 @@
       return window.speechSynthesis.getVoices().some(function (v) { return /^ru/i.test(v.lang); });
     },
     /**
+     * Лучший русский голос браузера. Нейросетевые голоса (Edge: Svetlana,
+     * Dariya, Dmitry «Online (Natural)») звучат почти как живые, дальше идут
+     * Google, голоса Apple (Milena, Yuri) и старые голоса Windows (Irina, Pavel).
+     */
+    pickVoice: function (opts) {
+      opts = opts || {};
+      var voices = window.speechSynthesis.getVoices().filter(function (v) { return /^ru/i.test(v.lang); });
+      if (!voices.length) return null;
+      var FEMALE = /svetlana|dariya|daria|irina|milena|katya|alena|anna|elena|ekaterina|tatyana|google|светлана|дарья|ирина|милена|катя|алёна|алена|анна|елена|female|женск/i;
+      var MALE = /dmitry|dmitri|pavel|yuri|maxim|nikolai|ruslan|denis|дмитрий|павел|юрий|максим|николай|руслан|денис|\bmale|мужск/i;
+      function rank(v) {
+        var n = v.name, r = 0;
+        if (/natural|neural|online/i.test(n)) r += 100;
+        else if (/google/i.test(n)) r += 60;
+        else if (/milena|yuri|katya|милена|юрий|катя/i.test(n)) r += 50;
+        if (/enhanced|premium|улучш/i.test(n)) r += 20;
+        if (/irina|pavel|ирина|павел/i.test(n)) r += 20;
+        return r;
+      }
+      function gender(v) { return MALE.test(v.name) && !/female/i.test(v.name) ? 'm' : FEMALE.test(v.name) ? 'f' : '?'; }
+      var want = opts.female ? 'f' : opts.male ? 'm' : null;
+      var sorted = voices.slice().sort(function (a, b) { return rank(b) - rank(a); });
+      var best = want ? sorted.find(function (v) { return gender(v) === want; }) : null;
+      return { voice: best || sorted[0], natural: /natural|neural|online/i.test((best || sorted[0]).name), mismatch: !!want && !best };
+    },
+    /**
      * Озвучивает текст. Возвращает Promise, который завершается по окончании речи
      * (или сразу, если озвучка выключена/недоступна).
+     * opts: { female | male, who — кто говорит (чтобы голос не менялся), rate, pitch }
      */
     speak: function (text, opts) {
       opts = opts || {};
@@ -96,17 +128,18 @@
           synth.cancel();
           var u = new SpeechSynthesisUtterance(text);
           u.lang = 'ru-RU';
-          var voices = synth.getVoices().filter(function (v) { return /^ru/i.test(v.lang); });
-          if (voices.length) {
-            var pick = voices[0];
-            if (opts.female) pick = voices.find(function (v) { return /female|милена|milena|irina|ирина|алёна|alena|svetlana|светлана/i.test(v.name); }) || pick;
-            if (opts.male) pick = voices.find(function (v) { return /male|юрий|yuri|pavel|павел|dmitri|дмитрий/i.test(v.name) && !/female/i.test(v.name); }) || pick;
-            u.voice = pick;
+          var key = opts.who ? opts.who + (opts.male ? ':m' : ':f') : null;
+          var p = (key && voiceCache[key]) || A.pickVoice(opts);
+          if (p) {
+            if (key) voiceCache[key] = p;
+            u.voice = p.voice;
           } else if (!opts.anyVoice) {
             return resolve(false); // без русского голоса не озвучиваем — показываем текст
           }
-          u.rate = opts.rate || 1.05;
-          u.pitch = opts.pitch || 1;
+          // нейросетевые голоса и так говорят естественно; старым чуть замедляем темп
+          u.rate = opts.rate || (p && p.natural ? 1 : 0.96);
+          // мужского голоса нет — немного понижаем женский, чтобы персонажи различались
+          u.pitch = opts.pitch || (p && p.mismatch && opts.male ? 0.85 : 1);
           var done = false;
           var finish = function () { if (!done) { done = true; resolve(true); } };
           u.onend = finish; u.onerror = finish;

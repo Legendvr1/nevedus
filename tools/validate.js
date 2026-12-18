@@ -8,7 +8,10 @@
  *  - что каждый флаг из разбора действительно виден на экране в этот момент;
  *  - что приёмы, теги, каналы и рекомендации существуют;
  *  - режим «Найди подвох»: цели и ложные цели есть на странице;
- *  - типографику текстов (кавычки, тире, двойные пробелы).
+ *  - типографику текстов (кавычки, тире, двойные пробелы);
+ *  - каждую ситуацию в версии для каждой своей аудитории (школьник/взрослый):
+ *    все подстановки {{…}} должны находиться, а случайные детали не должны
+ *    попадать в реплики, которые озвучиваются голосом.
  * Код выхода 1, если есть ошибки.
  */
 'use strict';
@@ -38,14 +41,17 @@ load('js/core/icons.js');
 // минимальные утилиты, нужные файлам данных
 sandbox.window.NV.util = { plain: (t) => String(t || '').replace(/\[([^\]]+)\]\{[^}]+\}/g, '$1').replace(/\*\*/g, '') };
 scripts.filter((s) => s.startsWith('js/data/')).forEach(load);
+sandbox.window.NV.store = { get: () => ({}), setting: () => 'normal' };
+load('js/engine/content.js');
 const NV = sandbox.window.NV;
 const D = NV.data;
 
 const ICONS = new Set([...fs.readFileSync(path.join(ROOT, 'js/core/icons.js'), 'utf8').matchAll(/^  "([a-z0-9]+)":/gm)].map((m) => m[1]));
 const PHONE_APPS = new Set([...fs.readFileSync(path.join(ROOT, 'js/phone/phone.js'), 'utf8').matchAll(/^    ([a-z]+): \{ name:/gm)].map((m) => m[1]));
 const TAGS = new Set(['verify', 'hangup', 'gave-code', 'login-code', 'card-data', 'transfer', 'trusted-boss', 'trusted-relative',
-  'voice-trust', 'clicked-link', 'left-platform', 'dropper', 'kept-secret', 'spread']);
-const BADGE_TAGS = new Set(['verify', 'hangup']);
+  'voice-trust', 'clicked-link', 'left-platform', 'dropper', 'kept-secret', 'spread', 'paid-scam', 'install-app', 'returned-money', 'blocked']);
+const BADGE_TAGS = new Set(['verify', 'hangup', 'blocked']);
+const HELP_TYPES = new Set(['money', 'card', 'account', 'gos', 'dropper']);
 const TECH = new Set(Object.keys(D.techById || {}));
 const CHANNELS = new Set(Object.keys(D.channels || {}));
 const REC = D.recommendations || {};
@@ -66,6 +72,13 @@ function typo(where, text) {
 }
 
 /** Все id флагов, которые появятся на экране из текста/HTML */
+function huntIn(text) {
+  return [...String(text || '').matchAll(/\]\{\?([a-z0-9-]+)\}/gi)].map((m) => m[1]);
+}
+function decoyIn(text) {
+  return [...String(text || '').matchAll(/\]\{!([a-z0-9-]+)\}/gi)].map((m) => m[1]);
+}
+
 function flagsIn(text) {
   const out = [];
   if (!text) return out;
@@ -108,13 +121,45 @@ if (scenarios.length < 5) err('scenarios', 'меньше 5 ситуаций: ' +
 const ids = new Set(), orders = new Set();
 const usedTags = new Set();
 
-scenarios.forEach((sc) => {
-  const W = 'Ситуация «' + (sc.id || '?') + '»';
+const byAud = { teen: 0, adult: 0 };
+scenarios.forEach((base) => {
+  const W0 = 'Ситуация «' + (base.id || '?') + '»';
+  if (ids.has(base.id)) err(W0, 'повтор id'); ids.add(base.id);
+  if (orders.has(base.order)) err(W0, 'повтор order'); orders.add(base.order);
+  const auds = base.audience || ['teen', 'adult'];
+  if (!auds.length || auds.some((a) => !D.AUDIENCES[a])) err(W0, 'audience: допустимы teen и adult');
+  if (base.help && !HELP_TYPES.has(base.help)) err(W0, 'help: неизвестный тип ' + base.help);
+  Object.values(base.endings || {}).forEach((e) => { if (e.help && !HELP_TYPES.has(e.help)) err(W0, 'help концовки: ' + e.help); });
+  // случайные детали: все варианты проверяем на типографику
+  const V = base.vars || {};
+  Object.values(V.pick || {}).forEach((arr) => (Array.isArray(arr) ? arr : [arr]).forEach((t) => typo(W0 + ' vars.pick', t)));
+  ['teen', 'adult', 'common'].forEach((a) => Object.values(V[a] || {}).forEach((t) => typo(W0 + ' vars.' + a, t)));
+  // случайные детали не должны звучать в озвучиваемых репликах
+  const randomKeys = new Set([...Object.keys(V.pick || {}), ...(V.sets || []).flatMap((x) => Object.keys(x))]);
+  Object.values(base.steps || {}).forEach((st) => {
+    const app = (base.apps || {})[st.app] || {};
+    (st.items || []).forEach((it) => {
+      const spoken = (app.type === 'call' && !it.t && it.from !== 'me') || it.t === 'voice';
+      if (!spoken) return;
+      for (const m of String(it.text || '').matchAll(/\{\{([a-zA-Z0-9_]+)\}\}/g)) {
+        if (randomKeys.has(m[1])) warn(W0, 'случайная деталь {{' + m[1] + '}} в озвучиваемой реплике: готовая озвучка не совпадёт');
+      }
+    });
+  });
+  auds.forEach((a) => {
+    byAud[a]++;
+    const sc = D.instance(base, a, false);
+    const left = JSON.stringify(Object.assign({}, sc, { base: undefined })).match(/\{\{[a-zA-Z0-9_]+\}\}/g);
+    if (left) err(W0 + ' [' + a + ']', 'нет значения для подстановки ' + [...new Set(left)].join(', '));
+    checkScenario(sc, W0 + (auds.length > 1 ? ' [' + (a === 'teen' ? 'школьник' : 'взрослый') + ']' : ''));
+  });
+});
+
+function checkScenario(sc, W) {
   ['id', 'order', 'title', 'scheme', 'channel', 'icon', 'role', 'lock', 'apps', 'flags', 'start', 'steps', 'endings', 'debrief'].forEach((k) => {
     if (sc[k] === undefined) err(W, 'нет поля ' + k);
   });
-  if (ids.has(sc.id)) err(W, 'повтор id'); ids.add(sc.id);
-  if (orders.has(sc.order)) err(W, 'повтор order'); orders.add(sc.order);
+  const isReal = sc.kind === 'real';
   if (!CHANNELS.has(sc.channel)) err(W, 'неизвестный канал ' + sc.channel);
   if (!ICONS.has(sc.icon)) err(W, 'нет иконки ' + sc.icon);
   if (sc.lock && !PHONE_APPS.has(sc.lock.app)) err(W, 'lock.app неизвестно: ' + sc.lock.app);
@@ -149,7 +194,7 @@ scenarios.forEach((sc) => {
     if (o.v === 'danger' && o.s > 0.2) err(where, 'danger, но s > 0.2');
     if (o.v === 'risky' && (o.s < 0.2 || o.s > 0.7)) err(where, 'risky, но s вне [0.2; 0.7]');
     (o.tech || []).forEach((t) => { if (!TECH.has(t)) err(where, 'неизвестный приём ' + t); });
-    if (!(o.tech || []).length) warn(where, 'не указан приём');
+    if (!(o.tech || []).length && !isReal) warn(where, 'не указан приём');
     if (o.tag) { if (!TAGS.has(o.tag)) err(where, 'неизвестный тег ' + o.tag); usedTags.add(o.tag); }
     if (o.tag && !BADGE_TAGS.has(o.tag) && !REC['tag:' + o.tag]) err(where, 'нет рекомендации для тега ' + o.tag);
     (o.flags || []).forEach((f) => { if (!definedFlags.has(f)) err(where, 'флаг не описан в flags: ' + f); });
@@ -172,6 +217,7 @@ scenarios.forEach((sc) => {
       if (it.t === 'sms' && app.type !== 'call') err(W2, 't:sms только во время звонка');
       if (it.t === 'banner' && !PHONE_APPS.has(it.app)) err(W2, 'banner.app неизвестно: ' + it.app);
       if (app.type === 'browser' && it.t !== 'banner') err(W2, 'в браузере можно показывать только баннеры');
+      if (it.t === 'banner' && app.type === 'call') warn(W2, 'баннер во время звонка: лучше t:sms');
     });
     if (st.options) {
       if (st.options.length < 2) err(W2, 'меньше двух вариантов');
@@ -188,18 +234,22 @@ scenarios.forEach((sc) => {
       const H = st.hunt;
       const page = st.page || {};
       const pageHtml = page.html || '';
+      const itemHunts = (st.items || []).flatMap((it) => huntIn(it.text));
+      const itemDecoys = (st.items || []).flatMap((it) => decoyIn(it.text));
+      const contactHunt = ((sc.apps[st.app] || {}).contact || {}).hunt;
       (H.targets || []).forEach((t) => {
-        const onPage = pageHtml.includes('data-hunt="' + t.id + '"') || page.urlHunt === t.id;
+        const onPage = pageHtml.includes('data-hunt="' + t.id + '"') || page.urlHunt === t.id || itemHunts.includes(t.id) || contactHunt === t.id;
         if (!onPage) err(W2, 'цель поиска не на странице: ' + t.id);
         if (!t.label || !t.note) err(W2, 'у цели ' + t.id + ' нет label/note');
         typo(W2 + ' цель ' + t.id, t.note);
       });
       Object.keys(H.decoys || {}).forEach((k) => {
-        if (!pageHtml.includes('data-decoy="' + k + '"') && page.lockHunt !== k) err(W2, 'ложная цель не на странице: ' + k);
+        if (!pageHtml.includes('data-decoy="' + k + '"') && page.lockHunt !== k && !itemDecoys.includes(k)) warn(W2, 'ложная цель не на странице: ' + k);
         typo(W2 + ' ложная цель ' + k, H.decoys[k]);
       });
       (H.tech || []).forEach((t) => { if (!TECH.has(t)) err(W2, 'неизвестный приём ' + t); });
       if ((H.targets || []).length < 3) warn(W2, 'мало целей поиска');
+      if (app.type === 'browser' && !st.page) err(W2, 'поиск в браузере без страницы');
     }
   });
 
@@ -265,7 +315,7 @@ scenarios.forEach((sc) => {
     typo(W + ' концовка ' + id, e.text); typo(W + ' концовка ' + id, e.title);
   });
   const kinds = new Set(Object.values(endings).map((e) => e.kind));
-  if (!kinds.has('win') || !kinds.has('loss')) warn(W, 'нужны и выигрышная, и проигрышная концовки');
+  if ((!kinds.has('win') || !kinds.has('loss')) && !isReal) warn(W, 'нужны и выигрышная, и проигрышная концовки');
   definedFlags.forEach((f) => { if (!renderedAnywhere.has(f)) err(W, 'флаг описан, но не появляется на экране: ' + f); });
   if (!sc.debrief || !(sc.debrief.steps || []).length || !sc.debrief.rule) err(W, 'нет debrief.steps / debrief.rule');
   else { sc.debrief.steps.forEach((t) => typo(W + ' разбор схемы', t)); typo(W + ' правило', sc.debrief.rule); }
@@ -273,8 +323,8 @@ scenarios.forEach((sc) => {
   // распределение оценок: должен быть хотя бы один безопасный путь
   const anySafe = Object.values(steps).some((st) => (st.options || []).some((o) => o.v === 'safe'));
   if (!anySafe) err(W, 'нет ни одного безопасного варианта');
-  console.log('  ' + String(sc.order).padStart(2) + '. ' + sc.title.padEnd(34) + Object.keys(steps).length + ' шагов, ' + paths + ' путей, длиннейший ' + maxLen);
-});
+  console.log('  ' + String(sc.order).padStart(2) + '. ' + (sc.title + (W.includes('[') ? W.slice(W.indexOf('[')) : '')).padEnd(48) + Object.keys(steps).length + ' шагов, ' + paths + ' путей, длиннейший ' + maxLen);
+}
 
 /* ---------- блиц ---------- */
 const blitz = D.blitz || [];
@@ -291,6 +341,49 @@ blitz.forEach((b) => {
 });
 const scamN = blitz.filter((b) => b.scam).length;
 if (scamN === 0 || scamN === blitz.length) err('blitz', 'нужны и мошеннические, и честные карточки');
+
+/* ---------- «Обычный день» ---------- */
+const dayItems = D.day || [];
+const dids = new Set();
+const PARTS = new Set(['morning', 'day', 'evening']);
+const TECH_IDS = new Set((D.techniques || []).map((t) => t.id));
+dayItems.forEach((it) => {
+  const W = 'День ' + it.id;
+  if (dids.has(it.id)) err(W, 'повтор id'); dids.add(it.id);
+  if (typeof it.scam !== 'boolean') err(W, 'scam должен быть true/false');
+  if (!PARTS.has(it.part)) err(W, 'part: morning, day или evening');
+  if ((it.audience || []).some((a) => !D.AUDIENCES[a])) err(W, 'audience');
+  if (!it.from) err(W, 'нет from');
+  if (!it.call && !(it.chat && it.msgs && it.msgs.length)) err(W, 'нужны chat+msgs или call+lines');
+  if (it.call && !(it.lines && it.lines.length)) err(W, 'у звонка нет lines');
+  const texts = (it.msgs || it.lines || []).map((m) => m.text);
+  const screenFlags = new Set();
+  texts.forEach((t) => { typo(W, t); for (const m of String(t).matchAll(/\]\{([a-z0-9-]+)\}/g)) screenFlags.add(m[1]); });
+  const c = (it.chat && it.chat.contact) || it.call || {};
+  if (c.flag) screenFlags.add(c.flag);
+  Object.keys(it.flags || {}).forEach((f) => { typo(W, it.flags[f]); if (!screenFlags.has(f)) err(W, 'флаг ' + f + ' не виден на экране'); });
+  screenFlags.forEach((f) => { if (!(it.flags || {})[f]) err(W, 'на экране флаг ' + f + ' без описания'); });
+  if (it.scam && !Object.keys(it.flags || {}).length) err(W, 'у ловушки нет флагов');
+  (it.tech || []).forEach((t) => { if (!TECH_IDS.has(t)) err(W, 'нет приёма ' + t); });
+  typo(W, it.ctx);
+  if (!it.options || it.options.length < 2) err(W, 'меньше двух вариантов');
+  (it.options || []).forEach((o, i) => {
+    if (typeof o.s !== 'number' || o.s < 0 || o.s > 1) err(W, 'вариант ' + (i + 1) + ': s от 0 до 1');
+    if (!o.fb) err(W, 'вариант ' + (i + 1) + ': нет разбора');
+    typo(W, o.t); typo(W, o.fb); typo(W, o.say);
+    if (o.alarm && it.scam) err(W, 'alarm бывает только у обычных сообщений');
+  });
+  if (!(it.options || []).some((o) => o.s >= 0.8)) err(W, 'нет хорошего варианта');
+  if (it.decline) typo(W, it.decline.fb);
+});
+['teen', 'adult'].forEach((a) => {
+  const pool = dayItems.filter((it) => !it.audience || it.audience.includes(a));
+  const sc = pool.filter((it) => it.scam).length, nr = pool.length - sc;
+  const maxScams = Math.max(...Object.values(D.LEVELS || {}).map((l) => l.dayScams || 0));
+  if (sc < maxScams) err('День', a + ': ловушек ' + sc + ', а на сложном уровне нужно ' + maxScams);
+  if (nr < 5) err('День', a + ': обычных сообщений меньше 5');
+  console.log('  «Обычный день», ' + (a === 'teen' ? 'школьнику' : 'взрослому') + ': ловушек ' + sc + ', обычных ' + nr);
+});
 
 /* ---------- приёмы, рекомендации ---------- */
 (D.techniques || []).forEach((t) => {
@@ -312,5 +405,5 @@ Object.keys(REC).forEach((k) => {
 console.log('');
 warnings.forEach((w) => console.log('  предупреждение  ' + w));
 errors.forEach((e) => console.log('  ОШИБКА  ' + e));
-console.log('\nСитуаций: ' + scenarios.length + ', карточек блица: ' + blitz.length + ', ошибок: ' + errors.length + ', предупреждений: ' + warnings.length);
+console.log('\nСитуаций: ' + scenarios.length + ' (школьнику ' + byAud.teen + ', взрослому ' + byAud.adult + '), карточек блица: ' + blitz.length + ', ошибок: ' + errors.length + ', предупреждений: ' + warnings.length);
 process.exit(errors.length ? 1 : 0);

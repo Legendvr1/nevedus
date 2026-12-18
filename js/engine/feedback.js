@@ -49,7 +49,7 @@
             if (!label) return;
             var els = findFlagEls(p.root, id);
             els.forEach(function (el) {
-              NV.marks.mark(el, i + 1, { delay: 220 + i * 260 });
+              NV.marks.mark(el, i + 1, { delay: 200 + i * 240, dim: true });
               markedEls.push(el);
             });
             items.push({ label: label, onScreen: els.length > 0 });

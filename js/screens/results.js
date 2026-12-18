@@ -51,7 +51,6 @@
         U.h('b', { class: 'idx-level', text: sum.level.name }),
         U.h('p', { text: sum.level.text })));
     b.appendChild(hero);
-    setTimeout(function () { NV.marks.mark(U.$('.idx-num-wrap', hero), '', { delay: 200 }); }, 300);
 
     if (!sum.complete) {
       var left = (sum.scenariosTotal - sum.scenariosDone) + (sum.blitz ? 0 : 1);
@@ -102,10 +101,11 @@
 
     /* --- ситуации --- */
     var sl = U.h('ul', { class: 'res-scn' });
-    NV.data.scenarios.forEach(function (s) {
+    NV.data.list().forEach(function (base, i) {
+      var s = NV.data.view(base);
       var r = NV.store.get().results[s.id];
       var li = U.h('li', null,
-        U.h('span', { text: s.order + '. ' + s.title }),
+        U.h('span', { text: (i + 1) + '. ' + s.title }),
         r ? U.h('span', { class: 'score-chip ' + NV.ui.scoreCls(r.score), text: String(r.score) }) : U.h('span', { class: 'map-time', text: 'не пройдена' }));
       sl.appendChild(li);
     });

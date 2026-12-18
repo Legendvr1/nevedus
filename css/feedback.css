@@ -51,7 +51,7 @@
   width: 100%; padding: 11px 12px;
   text-align: left;
   border: 0; border-radius: 14px;
-  background: #fff; color: var(--blue-ink);
+  background: var(--card); color: var(--blue-ink);
   box-shadow: inset 0 0 0 1.5px #C7D1EA;
   font-size: 0.94rem; line-height: 1.32; font-weight: 500;
   transition: background-color .15s, box-shadow .15s, opacity .2s, transform .1s;
@@ -74,7 +74,7 @@
 /* ---------- Поиск флагов ---------- */
 
 .hunt-count { font-weight: 700; color: var(--pen); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-.hunt-meter { height: 6px; margin: 0 4px 10px; border-radius: 3px; background: #E2E7F0; overflow: hidden; }
+.hunt-meter { height: 6px; margin: 0 4px 10px; border-radius: 3px; background: var(--track); overflow: hidden; }
 .hunt-meter-bar { display: block; height: 100%; background: var(--pen); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-out); }
 .hunt-last { margin: 0 4px 12px; min-height: 2.7em; font-size: 0.875rem; line-height: 1.35; color: var(--ink-2); }
 .hunt-last b { color: var(--pen); }
@@ -102,7 +102,7 @@
 .fb-sheet.collapsed .fb-body { display: none; }
 
 .fb-grip { flex: none; display: block; width: 100%; padding: 9px 0 5px; background: none; border: 0; }
-.fb-grip span { display: block; width: 42px; height: 5px; margin: 0 auto; border-radius: 3px; background: #C2CADA; }
+.fb-grip span { display: block; width: 42px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--track-2); }
 
 .fb-body {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
@@ -137,29 +137,29 @@
 .fb-block h4 { font-size: 0.82rem; font-weight: 700; color: var(--ink-2); margin: 14px 0 6px; }
 .fb-flags { list-style: none; margin: 0; padding: 0; }
 .fb-flags li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; font-size: 0.9rem; line-height: 1.35; }
-.fb-num { flex: none; width: 16px; margin-top: -3px; text-align: center; font-family: var(--f-hand); font-weight: 700; font-size: 1.45rem; line-height: 1; color: var(--pen); }
+.fb-num { flex: none; min-width: 20px; height: 20px; margin-top: 0; border-radius: 10px; display: grid; place-items: center; background: var(--pen); color: #fff; font-size: 0.72rem; font-weight: 700; line-height: 1; }
+.fb-flags li.missed .fb-num { background: var(--card); color: var(--pen); box-shadow: inset 0 0 0 1.5px var(--pen); }
 .fb-flag-t small { display: block; font-size: 0.8rem; color: var(--ink-2); margin-top: 1px; }
-.fb-flag-t em { font-style: normal; font-family: var(--f-hand); font-weight: 700; font-size: 1.15rem; color: var(--pen); margin-left: 2px; }
-.fb-flags li.missed .fb-num { opacity: .55; }
+.fb-flag-t em { font-style: normal; font-size: 0.75rem; font-weight: 700; color: var(--pen); margin-left: 4px; }
 
 .fb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 34px; padding: 0 12px 0 9px; border: 0; border-radius: 17px;
-  background: #fff; box-shadow: inset 0 0 0 1.5px var(--rule);
+  background: var(--card); box-shadow: inset 0 0 0 1.5px var(--rule);
   font-size: 0.84rem; font-weight: 600; color: var(--ink);
 }
 .chip .ic { width: 16px; height: 16px; color: var(--pen); }
 .chip[aria-expanded="true"] { background: var(--pen-soft); box-shadow: inset 0 0 0 1.5px var(--pen); }
 .chip-new { font-style: normal; font-size: 0.68rem; font-weight: 700; color: #fff; background: var(--pen); border-radius: 8px; padding: 1px 6px; }
-.fb-tech-info { margin-top: 8px; padding: 10px 12px; background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px var(--rule); font-size: 0.875rem; }
+.fb-tech-info { margin-top: 8px; padding: 10px 12px; background: var(--card); border-radius: 12px; box-shadow: 0 0 0 1px var(--rule); font-size: 0.875rem; }
 .fb-tech-info p { margin: 0 0 6px; }
 .fb-tech-info p:last-child { margin: 0; }
 .fb-tech-anti b { color: var(--safe); }
 
 .fb-tip {
   margin: 14px 0 6px; padding: 10px 12px 11px;
-  background: #fff; border-radius: 4px 14px 14px 4px;
+  background: var(--card); border-radius: 4px 14px 14px 4px;
   box-shadow: inset 3px 0 0 var(--safe), 0 0 0 1px var(--rule);
 }
 .fb-tip b { font-size: 0.8rem; color: var(--safe); }
@@ -173,47 +173,45 @@
 .fb-next { flex: 1; }
 .fb-peek { flex: none; padding: 0 14px; }
 
-/* ---------- Красная ручка ---------- */
+/* ---------- Пометки флагов ---------- */
 
-.pen-pos { position: relative; }
-.pen-mark { position: absolute; inset: -9px -11px; z-index: 6; pointer-events: none; }
-.pen-mark svg { width: 100%; height: 100%; overflow: visible; }
-.pen-mark path {
-  fill: none; stroke: var(--pen); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+.mk-pos { position: relative; }
+.mk-layer { position: absolute; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+.mk-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.mk-dim { fill: rgba(14, 18, 30, .42); opacity: 0; transition: opacity calc(.3s * var(--speed)); }
+.mk-layer.dimmed .mk-dim { opacity: 1; }
+
+.mk-box {
+  fill: none; stroke: var(--pen); stroke-width: 2.5;
   stroke-dasharray: 1; stroke-dashoffset: 1;
-  animation: pen-draw calc(.65s * var(--speed) + .01s) var(--pen-delay, 0ms) ease-out forwards;
+  animation: mk-draw calc(.45s * var(--speed) + .01s) var(--mk-delay, 0ms) ease-out forwards;
 }
-.pen-dashed .pen-mark path { stroke-dasharray: .018 .014; stroke-dashoffset: 0; animation: pen-fade .4s var(--pen-delay, 0ms) both; opacity: .85; }
-@keyframes pen-draw { to { stroke-dashoffset: 0; } }
-@keyframes pen-fade { from { opacity: 0; } }
-.pen-num {
-  position: absolute; top: -20px; right: -12px; z-index: 7;
-  font-family: var(--f-hand); font-weight: 700; font-size: 26px; line-height: 1;
-  color: var(--pen);
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff;
-  opacity: 0; pointer-events: none;
-  animation: pen-fade .25s calc(var(--pen-delay, 0ms) + .45s) forwards;
+.mk-line {
+  stroke: var(--pen); stroke-width: 2; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: mk-draw calc(.35s * var(--speed) + .01s) var(--mk-delay, 0ms) ease-out forwards;
 }
-.pen-num:empty { display: none; }
-.call .pen-num { text-shadow: 0 0 4px #0E1326, 0 0 4px #0E1326; }
+.mk-tint { fill: rgba(214, 31, 60, .13); opacity: 0; animation: mk-fade .3s var(--mk-delay, 0ms) forwards; }
+.mk-dark .mk-box, .mk-dark .mk-line { stroke: #FF8A95; }
+.mk-dark .mk-tint { fill: rgba(255, 138, 149, .2); }
+.mk-dashed .mk-box, .mk-dashed .mk-line { stroke-dasharray: 6 5; stroke-dashoffset: 0; animation: mk-fade .3s var(--mk-delay, 0ms) both; }
+@keyframes mk-draw { to { stroke-dashoffset: 0; } }
+@keyframes mk-fade { from { opacity: 0; } to { opacity: 1; } }
 
-.pen-under {
-  border-radius: 3px;
-  background-image: linear-gradient(rgba(214, 31, 60, .16), rgba(214, 31, 60, .16));
-  background-repeat: no-repeat; background-size: 0% 100%;
-  text-decoration-line: underline; text-decoration-style: wavy;
-  text-decoration-color: transparent; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
-  animation: pen-hl calc(.5s * var(--speed) + .01s) var(--pen-delay, 0ms) ease-out forwards;
+.mk-num {
+  position: absolute; left: 0; top: 0;
+  min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  display: grid; place-items: center;
+  background: var(--pen); color: #fff;
+  font-family: var(--f-ui); font-size: 12.5px; font-weight: 700; line-height: 1;
+  box-shadow: 0 0 0 2px #fff;
+  opacity: 0;
+  animation: mk-pop calc(.25s * var(--speed) + .01s) calc(var(--mk-delay, 0ms) + .3s) ease-out forwards;
 }
-@keyframes pen-hl { to { background-size: 100% 100%; text-decoration-color: var(--pen); } }
-.pen-under::after {
-  content: attr(data-pen-num);
-  font-family: var(--f-hand); font-weight: 700; font-size: 1.3em; line-height: 0;
-  color: var(--pen); vertical-align: super; margin-left: 2px;
-}
-.pen-under.pen-dashed { text-decoration-style: dashed; }
+.mk-num-miss { background: var(--card); color: var(--pen); box-shadow: inset 0 0 0 2px var(--pen), 0 0 0 2px #fff; }
+@keyframes mk-pop { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .pen-mark path { animation-duration: .01s; }
-  .pen-under { animation-duration: .01s; }
+  .mk-box, .mk-line { animation-duration: .01s; }
+  .mk-num { animation-delay: 0s; }
 }

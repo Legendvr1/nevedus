@@ -14,9 +14,11 @@
       var view = NV.ui.page({ back: function () { NV.screens.map(); }, backLabel: 'К списку', cls: 'brief' });
       var b = view.body;
 
+      var list = NV.data.list();
+      var pos = list.indexOf(NV.data.byId[sc.id]) + 1;
       b.appendChild(U.h('p', { class: 'brief-n' },
         U.h('span', { class: 'brief-ch', html: NV.icon(ch.icon) + '<span>' + ch.name + '</span>' }),
-        U.h('span', { text: 'Ситуация ' + sc.order + ' из ' + NV.data.scenarios.length })));
+        U.h('span', { text: pos ? 'Ситуация ' + pos + ' из ' + list.length : 'Ситуация по ссылке' })));
       b.appendChild(U.h('h1', { class: 'brief-title', text: sc.title }));
 
       b.appendChild(U.h('div', { class: 'brief-role' },
@@ -24,6 +26,8 @@
         U.h('p', { text: sc.role })));
       if (sc.context) b.appendChild(U.h('p', { class: 'brief-ctx', text: sc.context }));
       b.appendChild(U.h('p', { class: 'hand-note', text: 'Решайте так, как поступили бы в жизни' }));
+      var lv = NV.data.level();
+      b.appendChild(U.h('p', { class: 'brief-level', html: NV.icon('timer') + '<span>Сложность: ' + lv.name.toLowerCase() + '. ' + lv.text + '.</span>' }));
 
       if (prev) b.appendChild(U.h('p', { class: 'brief-prev' }, 'Прошлый результат: ',
         U.h('span', { class: 'score-chip ' + NV.ui.scoreCls(prev.score), text: String(prev.score) })));
@@ -79,13 +83,17 @@
         U.h('p', { html: U.rich(sc.debrief.rule) })));
     }
 
+    /* если обманули: что делать прямо сейчас */
+    if (e.kind === 'loss' && NV.screens.afterLoss) b.appendChild(NV.screens.afterLoss(e.help || sc.help || 'money'));
+
     /* действия */
     var nx = NV.screens.nextScenario();
     var actions = U.h('div', { class: 'end-actions' });
-    if (nx) actions.appendChild(NV.ui.button('Следующая: ' + nx.title, 'btn-primary btn-wide', function () { NV.engine.start(nx.id); }));
+    if (nx) actions.appendChild(NV.ui.button('Следующая: ' + NV.data.view(nx).title, 'btn-primary btn-wide', function () { NV.engine.start(nx.id); }));
     else if (!NV.store.get().blitz) actions.appendChild(NV.ui.button('Перейти к блицу', 'btn-primary btn-wide', function () { NV.screens.blitz(); }));
     else actions.appendChild(NV.ui.button('Смотреть итоги', 'btn-primary btn-wide', function () { NV.screens.results(); }));
     actions.appendChild(NV.ui.button('Пройти эту ситуацию ещё раз', 'btn-quiet btn-wide', function () { NV.engine.start(sc.id); }, 'refresh'));
+    actions.appendChild(NV.ui.button('Проверь родных: отправить эту ситуацию', 'btn-quiet btn-wide', function () { NV.screens.share(sc.id); }, 'share'));
     b.appendChild(actions);
 
     NV.ui.mount(view, 'forward');

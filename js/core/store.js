@@ -11,14 +11,16 @@
   function blank() {
     return {
       v: 1,
+      audience: null,      // 'teen' — школьник, 'adult' — взрослый
       self: null,          // самооценка до тренировки, 1–10
       startedAt: null,
       finishedAt: null,
       results: {},         // id сценария -> результат
       blitz: null,         // результат блица
+      day: null,           // «Обычный день»: { best, last, plays }
       seenTech: [],        // встреченные приёмы (для справочника)
       history: [],         // прошлые попытки: {date, index, self}
-      settings: { sound: true, voice: true, fast: false }
+      settings: { sound: true, voice: true, fast: false, level: 'normal' }
     };
   }
 
@@ -86,8 +88,16 @@
       write(state);
     },
     /** Новая попытка: прогресс очищается, история и настройки остаются */
+    recordDay: function (r) {
+      var d = state.day || { best: null, plays: 0 };
+      d.plays++;
+      d.last = r;
+      if (!d.best || r.score > d.best.score) d.best = r;
+      state.day = d;
+      write(state);
+    },
     restart: function () {
-      var keep = { history: state.history, settings: state.settings, seenTech: state.seenTech };
+      var keep = { history: state.history, settings: state.settings, seenTech: state.seenTech, audience: state.audience, day: state.day };
       state = blank();
       Object.assign(state, keep);
       write(state);

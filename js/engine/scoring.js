@@ -44,13 +44,14 @@
     /** Полная сводка по состоянию хранилища */
     summary: function (st) {
       st = st || NV.store.get();
-      var scenarios = NV.data.scenarios;
+      var scenarios = NV.data.list(st.audience);
       var done = scenarios.filter(function (s) { return st.results[s.id]; });
       var all = [];
       var parts = done.map(function (s) {
         var r = st.results[s.id];
-        r.decisions.forEach(function (d) { all.push(Object.assign({ scn: s.id, scnTitle: s.title }, d)); });
-        return { id: s.id, title: s.title, score: r.score, kind: r.kind, ms: r.ms };
+        var title = NV.data.view(s, st.audience).title;
+        r.decisions.forEach(function (d) { all.push(Object.assign({ scn: s.id, scnTitle: title }, d)); });
+        return { id: s.id, title: title, score: r.score, kind: r.kind, ms: r.ms };
       });
       var units = parts.map(function (p) { return p.score; });
       var blitzScore = null;
@@ -122,7 +123,7 @@
         out.push(Object.assign({ key: key, reason: reason }, R[key]));
       };
       // 1. конкретные ошибки (по тяжести)
-      var tagOrder = ['transfer', 'gave-code', 'card-data', 'login-code', 'dropper', 'trusted-relative', 'voice-trust', 'trusted-boss', 'kept-secret', 'left-platform', 'clicked-link', 'spread'];
+      var tagOrder = ['transfer', 'gave-code', 'card-data', 'login-code', 'install-app', 'returned-money', 'dropper', 'paid-scam', 'trusted-relative', 'voice-trust', 'trusted-boss', 'kept-secret', 'left-platform', 'clicked-link', 'spread'];
       var tagWhere = {};
       sum.decisions.forEach(function (d) {
         if (!d.tag || !d.scnTitle) return;

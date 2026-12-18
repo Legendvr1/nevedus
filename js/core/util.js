@@ -48,6 +48,9 @@
    */
   U.rich = function (text) {
     var s = U.esc(text || '');
+    // [фрагмент]{?id} — цель поиска, [фрагмент]{!id} — «ложная цель» с пояснением
+    s = s.replace(/\[([^\]]+)\]\{\?([a-z0-9-]+)\}/gi, '<span class="fl" data-hunt="$2">$1</span>');
+    s = s.replace(/\[([^\]]+)\]\{!([a-z0-9-]+)\}/gi, '<span class="fl" data-decoy="$2">$1</span>');
     s = s.replace(/\[([^\]]+)\]\{([a-z0-9\- ]+)\}/gi, function (_, inner, flag) {
       return '<span class="fl" data-flag="' + flag + '">' + inner + '</span>';
     });
@@ -88,6 +91,8 @@
 
   U.fmtClock = function (d) { d = d || new Date(); return d.getHours() + ':' + U.pad(d.getMinutes()); };
   U.fmtDateLong = function (d) { d = d || new Date(); return DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+  var DSHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  U.fmtDateShort = function (d) { d = d || new Date(); return DSHORT[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
   U.fmtDate = function (d) { d = new Date(d); return U.pad(d.getDate()) + '.' + U.pad(d.getMonth() + 1) + '.' + d.getFullYear(); };
   U.fmtDateTime = function (d) { d = new Date(d); return U.fmtDate(d) + ' ' + U.pad(d.getHours()) + ':' + U.pad(d.getMinutes()); };
   U.fmtDuration = function (ms) {

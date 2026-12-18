@@ -14,28 +14,32 @@
       var seconds = 0, timer = null;
 
       var avatar = cfg.icon
-        ? '<span class="call-av call-av-ic">' + NV.icon(cfg.icon) + '</span>'
-        : '<span class="call-av">' + U.esc(cfg.initials || U.initials(cfg.name)) + '</span>';
+        ? '<span class="call-av call-av-ic">' + NV.icon(cfg.icon === 'user' ? 'user' : cfg.icon) + '</span>'
+        : '<span class="call-av" style="background:' + (cfg.color || U.avatarColor(cfg.name)) + '">' + U.esc(cfg.initials || U.initials(cfg.name)) + '</span>';
 
       var numberEl = U.h('span', { class: 'call-number', text: cfg.number || '' });
       if (cfg.numberFlag) numberEl.setAttribute('data-flag', cfg.numberFlag);
       var nameEl = U.h('span', { class: 'call-name', text: cfg.name || cfg.number });
       if (cfg.nameFlag) nameEl.setAttribute('data-flag', cfg.nameFlag);
-      var status = U.h('span', { class: 'call-status', text: 'Входящий вызов' });
+      var status = U.h('span', { class: 'call-status', text: '' });
 
       var head = U.h('div', { class: 'call-head' },
-        U.h('span', { class: 'call-av-wrap', html: avatar }),
+        U.h('span', { class: 'call-kind', text: 'Входящий вызов' }),
         nameEl, numberEl,
         cfg.label ? U.h('span', { class: 'call-label', text: cfg.label }) : null,
-        status
+        status,
+        U.h('span', { class: 'call-av-wrap', html: avatar })
       );
 
       var notices = U.h('div', { class: 'call-notices' });
-      var transcript = U.h('div', { class: 'call-lines', role: 'log', 'aria-live': 'polite', 'aria-label': 'Расшифровка разговора' });
+      var transcript = U.h('div', { class: 'call-lines', role: 'log', 'aria-live': 'polite', 'aria-label': 'Субтитры разговора' });
       var scroller = U.h('div', { class: 'call-scroll' }, transcript);
+      var captions = U.h('div', { class: 'call-cap' },
+        U.h('span', { class: 'call-cap-h', html: NV.icon('captions') + '<span>Субтитры</span>' }),
+        scroller);
       var slot = U.h('div', { class: 'call-dock-slot' });
 
-      var hang = U.h('button', { class: 'call-btn call-end', type: 'button', 'aria-label': 'Положить трубку', html: NV.icon('callend') });
+      var hang = U.h('button', { class: 'call-btn call-end call-hang', type: 'button', 'aria-label': 'Положить трубку', html: NV.icon('callend') });
       var accept = U.h('button', { class: 'call-btn call-accept', type: 'button', 'aria-label': 'Ответить на звонок', html: NV.icon('phone') });
       var decline = U.h('button', { class: 'call-btn call-end', type: 'button', 'aria-label': 'Отклонить вызов', html: NV.icon('callend') });
 
@@ -46,17 +50,16 @@
 
       var controls = U.h('div', { class: 'call-controls', hidden: true },
         U.h('div', { class: 'call-grid', 'aria-hidden': 'true' },
-          [['micoff', 'Звук выкл.'], ['keypad', 'Клавиши'], ['speaker', 'Динамик'], ['userplus', 'Добавить'], ['video', 'Видео'], ['users', 'Контакты']].map(function (b) {
+          [['grid', 'Клавиатура'], ['micoff', 'Без звука'], ['speaker', 'Динамик'], ['userplus', 'Добавить'], ['pause', 'Удержать'], ['video', 'Видео']].map(function (b) {
             return U.h('span', { html: '<b>' + NV.icon(b[0]) + '</b><i>' + b[1] + '</i>' });
           })
         ),
         hang
       );
 
-      root.appendChild(U.h('div', { class: 'call-bg', 'aria-hidden': 'true' }));
-      root.appendChild(head);
       root.appendChild(notices);
-      root.appendChild(scroller);
+      root.appendChild(head);
+      root.appendChild(captions);
       root.appendChild(slot);
       root.appendChild(ringing);
       root.appendChild(controls);
@@ -78,11 +81,11 @@
         hangButton: hang,
 
         /** Входящий вызов. canDecline=false — кнопка «Отклонить» недоступна (учебный повтор) */
-        ring: function (canDecline) {
+        ring: function (canDecline, again) {
           return new Promise(function (resolve) {
             root.classList.add('is-ringing');
             ringing.hidden = false; controls.hidden = true;
-            status.textContent = canDecline === false ? 'Повторный вызов' : 'Входящий вызов';
+            status.textContent = again ? 'Звонит снова' : '';
             decline.disabled = canDecline === false;
             decline.parentNode.classList.toggle('off', canDecline === false);
             NV.audio.ring();
@@ -113,13 +116,7 @@
           if (!root.classList.contains('is-active')) api.answer();
           await ctx.sleep((item.delay !== undefined ? item.delay : 400) * speed);
           if (item.t === 'sms') {
-            var card = U.h('div', { class: 'call-sms pop' },
-              U.h('span', { class: 'call-sms-ic', html: NV.phone.appIcon('sms', 26) }),
-              U.h('span', { class: 'call-sms-body' },
-                U.h('span', { class: 'call-sms-top' }, U.h('b', { text: item.from }), U.h('span', { text: 'сейчас' })),
-                U.h('span', { html: U.rich(item.text) })
-              )
-            );
+            var card = NV.phone.noteCard('div', { app: 'sms', from: item.from, text: item.text, rich: true }, 'call-sms pop');
             if (item.flag) card.setAttribute('data-flag', item.flag);
             notices.innerHTML = '';
             notices.appendChild(card);
@@ -137,7 +134,7 @@
           if (!me) {
             // Время «звучания» реплики: озвучка или пауза на чтение
             var words = U.plain(item.text).split(/\s+/).length;
-            var spoken = NV.store.setting('voice') ? NV.audio.speak(U.plain(item.text), cfg.voice || { male: true }) : Promise.resolve(false);
+            var spoken = NV.store.setting('voice') ? NV.audio.speak(U.plain(item.text), Object.assign({ who: cfg.speakerId || cfg.name }, typeof cfg.voice === 'string' ? (cfg.voice === 'female' ? { female: true } : { male: true }) : (cfg.voice || { male: true }))) : Promise.resolve(false);
             line.classList.add('speaking');
             var minRead = U.clamp(words * 170, 900, 5200) * speed;
             await Promise.all([spoken, ctx.sleep(minRead)]);
@@ -153,7 +150,7 @@
           NV.audio.stopAll();
           if (timer) { clearInterval(timer); timer = null; }
           root.classList.add('is-ended');
-          status.textContent = (label || 'Вызов завершён') + (seconds ? ' · ' + U.fmtCallTime(seconds) : '');
+          status.textContent = (label || 'Вызов завершён') + (seconds ? ', ' + U.fmtCallTime(seconds) : '');
           hang.disabled = true;
           await ctx.sleep(700 * ctx.speed());
         },

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>НеВедусь — тренажёр защиты от мошенников</title>
-  <meta name="description" content="Интерактивный веб-симулятор: семь реалистичных ситуаций с мошенниками, разбор красных флагов и приёмов социальной инженерии, индекс защищённости и персональные рекомендации.">
+  <meta name="description" content="Интерактивный веб-симулятор: пятнадцать реалистичных ситуаций с мошенниками для школьников и взрослых, режим «Обычный день», разбор красных флагов и приёмов социальной инженерии, индекс защищённости и персональные рекомендации.">
   <meta name="theme-color" content="#1A2340">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -24,7 +24,7 @@
   <div class="desk">
     <aside class="desk-note" aria-label="О тренажёре">
       <p class="desk-brand">НеВедусь</p>
-      <p class="desk-lead">Тренажёр, в котором мошенники пишут и звонят по-настоящему, а ошибаться безопасно. После каждого решения красная ручка показывает, на чём вас пытались поймать.</p>
+      <p class="desk-lead">Тренажёр, в котором мошенники пишут и звонят по-настоящему, а ошибаться безопасно. После каждого решения разбор показывает прямо на экране, на чём вас пытались поймать.</p>
       <div class="desk-qr" id="deskQr" hidden>
         <div class="desk-qr-code" id="deskQrCode"></div>
         <p>Наведите камеру телефона, чтобы пройти тренировку на своём смартфоне.</p>
@@ -33,21 +33,22 @@
     </aside>
 
     <div class="device" id="device">
+      <div class="trainer-bar" id="trainerBar" hidden></div>
       <div class="device-body">
         <div class="screen" id="screen">
           <div class="statusbar" id="statusbar" aria-hidden="true">
             <span class="sb-time" id="sbTime">9:41</span>
-            <span class="sb-island"></span>
+            <span class="sb-cam"></span>
             <span class="sb-icons">
-              <svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-              <svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.1-1.2A10.2 10.2 0 0 0 8 .6 10.2 10.2 0 0 0 .9 3.4L2 4.6a8.6 8.6 0 0 1 6-2.4Zm0 3.3c1.4 0 2.7.5 3.7 1.4l1.1-1.2A7 7 0 0 0 8 3.9a7 7 0 0 0-4.8 1.8l1.1 1.2c1-.9 2.3-1.4 3.7-1.4Zm0 3.3c-.6 0-1.2.2-1.6.6L8 11.2l1.6-1.8c-.4-.4-1-.6-1.6-.6Z"/></svg>
-              <span class="sb-batt"><span></span></span>
+              <svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 13.6 15.4 4.4A11.6 11.6 0 0 0 8 1.8 11.6 11.6 0 0 0 .6 4.4Z"/></svg>
+              <svg viewBox="0 0 16 16" width="15" height="15"><path d="M15 1.5v13H2Z"/></svg>
+              <svg class="sb-batt" viewBox="0 0 10 17" width="9" height="15"><path d="M3.2.8h3.6v1.4H8a1.3 1.3 0 0 1 1.3 1.3v11.6A1.3 1.3 0 0 1 8 16.4H2a1.3 1.3 0 0 1-1.3-1.3V3.5A1.3 1.3 0 0 1 2 2.2h1.2Z" opacity=".35"/><path d="M.7 6.2h8.6v8.9A1.3 1.3 0 0 1 8 16.4H2A1.3 1.3 0 0 1 .7 15.1Z"/></svg>
             </span>
           </div>
           <div class="stage" id="stage"></div>
           <div class="overlay" id="overlay"></div>
           <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-          <div class="home-indicator" aria-hidden="true"></div>
+          <div class="nav-pill" aria-hidden="true"></div>
         </div>
       </div>
     </div>
@@ -76,7 +77,16 @@
   <script src="js/data/scenarios/05-classifieds.js"></script>
   <script src="js/data/scenarios/06-dropper.js"></script>
   <script src="js/data/scenarios/07-mom.js"></script>
+  <script src="js/data/scenarios/08-operator.js"></script>
+  <script src="js/data/scenarios/09-courier.js"></script>
+  <script src="js/data/scenarios/10-exam.js"></script>
+  <script src="js/data/scenarios/11-skins.js"></script>
+  <script src="js/data/scenarios/12-gift.js"></script>
+  <script src="js/data/scenarios/13-mistake.js"></script>
+  <script src="js/data/scenarios/14-nfc.js"></script>
+  <script src="js/data/scenarios/15-real.js"></script>
   <script src="js/data/blitz.js"></script>
+  <script src="js/data/day.js"></script>
   <script src="js/data/recommendations.js"></script>
 
   <!-- Телефон и «приложения» внутри него -->
@@ -86,6 +96,7 @@
   <script src="js/apps/browser.js"></script>
 
   <!-- Движок сценариев -->
+  <script src="js/engine/content.js"></script>
   <script src="js/engine/marks.js"></script>
   <script src="js/engine/dock.js"></script>
   <script src="js/engine/feedback.js"></script>
@@ -102,6 +113,8 @@
   <script src="js/screens/results.js"></script>
   <script src="js/screens/library.js"></script>
   <script src="js/screens/more.js"></script>
+  <script src="js/screens/extras.js"></script>
+  <script src="js/screens/day.js"></script>
 
   <script src="js/main.js"></script>
 </body>

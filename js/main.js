@@ -24,13 +24,33 @@
     }
   }
 
+  /*
+   * Ссылки:
+   *   #bank            — сразу ситуация (для показа на защите)
+   *   #s/bank/adult    — ситуация в версии для взрослого («Проверь родных»)
+   *   #a/teen          — тренажёр с выбранным вариантом
+   *   #day             — «Обычный день»
+   */
   function route() {
     var hash = (location.hash || '').replace('#', '');
+    var parts = hash.split('/');
+    if (parts[0] === 's' && NV.data.byId[parts[1]]) {
+      var a = NV.data.AUDIENCES[parts[2]] ? parts[2] : null;
+      if (a && !NV.store.get().audience) NV.store.set({ audience: a });
+      NV.engine.start(parts[1], { audience: a });
+      return;
+    }
+    if (parts[0] === 'a' && NV.data.AUDIENCES[parts[1]]) {
+      if (!NV.store.get().audience) NV.store.set({ audience: parts[1] });
+      if (NV.store.get().self === null) NV.screens.start(); else NV.screens.map();
+      return;
+    }
     if (hash && NV.data.byId[hash]) { NV.engine.start(hash); return; }
+    if (hash === 'day') { NV.screens.day(); return; }
     if (hash === 'blitz') { NV.screens.blitz(); return; }
     if (hash === 'results') { NV.screens.results(); return; }
     if (hash === 'library') { NV.screens.library(); return; }
-    if (NV.store.get().self !== null) NV.screens.map();
+    if (NV.store.get().self !== null && NV.store.get().audience) NV.screens.map();
     else NV.screens.start();
   }
 

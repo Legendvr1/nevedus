@@ -17,6 +17,27 @@
 
   NV.apps = NV.apps || {};
 
+  /** Клавиатура Android (только изображение: ответы выбираются внизу) */
+  NV.apps.keyboard = function () {
+    var rows = ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбю'];
+    var kb = U.h('div', { class: 'kb', 'aria-hidden': 'true' });
+    kb.appendChild(U.h('div', { class: 'kb-sugg' }, U.h('span', { text: 'да' }), U.h('span', { text: 'хорошо' }), U.h('span', { text: 'сейчас' })));
+    rows.forEach(function (r, i) {
+      var row = U.h('div', { class: 'kb-row' });
+      if (i === 2) row.appendChild(U.h('span', { class: 'kb-k kb-f', html: NV.icon('arrowup') }));
+      r.split('').forEach(function (ch) { row.appendChild(U.h('span', { class: 'kb-k', text: ch })); });
+      if (i === 2) row.appendChild(U.h('span', { class: 'kb-k kb-f', html: NV.icon('back') }));
+      kb.appendChild(row);
+    });
+    kb.appendChild(U.h('div', { class: 'kb-row' },
+      U.h('span', { class: 'kb-k kb-f kb-w', text: '?123' }),
+      U.h('span', { class: 'kb-k kb-f', text: ',' }),
+      U.h('span', { class: 'kb-k kb-space', text: 'Русский' }),
+      U.h('span', { class: 'kb-k kb-f', text: '.' }),
+      U.h('span', { class: 'kb-k kb-go kb-w', html: NV.icon('check') })));
+    return kb;
+  };
+
   NV.apps.chat = {
     mount: function (host, cfg, ctx) {
       var theme = cfg.theme || 'messenger';
@@ -24,21 +45,22 @@
       var clock = cfg.clock || U.fmtClock();
       var root = U.h('div', { class: 'app chat chat-' + theme });
 
-      /* ---------- Шапка ---------- */
+      /* ---------- Шапка (как в приложениях Android) ---------- */
       var sub = U.h('span', { class: 'chat-sub', text: c.sub || '' });
       if (c.subFlag) sub.setAttribute('data-flag', c.subFlag);
       var nameEl = U.h('span', { class: 'chat-name' }, c.name || '');
       if (c.verified) nameEl.insertAdjacentHTML('beforeend', ' <span class="chat-verified" title="Официальный аккаунт">' + NV.icon('badge') + '</span>');
       var who = U.h('div', { class: 'chat-who' },
-        U.h('span', { class: 'chat-av', html: avatar(c, theme === 'sms' ? 44 : 38) }),
-        U.h('span', { class: 'chat-names' }, nameEl, sub)
+        U.h('span', { class: 'chat-av', html: avatar(c, 38) }),
+        U.h('span', { class: 'chat-names' }, nameEl, theme === 'sms' ? null : sub)
       );
       if (c.flag) who.setAttribute('data-flag', c.flag);
+      if (c.hunt) who.setAttribute('data-hunt', c.hunt);
 
       var header = U.h('header', { class: 'chat-head' },
-        U.h('span', { class: 'chat-back', html: NV.icon('back') + (theme === 'messenger' ? '<span class="chat-back-n">' + (cfg.unread || 12) + '</span>' : '') }),
+        U.h('span', { class: 'chat-back', html: NV.icon('arrowleft') }),
         who,
-        U.h('span', { class: 'chat-tools', html: theme === 'sms' ? NV.icon('info') : NV.icon('phone') + NV.icon('more') })
+        U.h('span', { class: 'chat-tools', html: (theme === 'market' ? '' : NV.icon('phone')) + NV.icon('more') })
       );
       root.appendChild(header);
 
@@ -77,13 +99,18 @@
         feed.appendChild(U.h('div', { class: 'chat-notice', html: NV.icon('shield') + '<span>' + U.rich(cfg.notice) + '</span>' }));
       }
 
-      /* ---------- Поле ввода (неактивно: ответы выбираются внизу) ---------- */
-      var ph = theme === 'sms' ? 'SMS-сообщение' : theme === 'market' ? 'Написать сообщение…' : 'Сообщение';
-      root.appendChild(U.h('footer', { class: 'chat-compose', 'aria-hidden': 'true' },
-        U.h('span', { class: 'chat-compose-ic', html: NV.icon(theme === 'sms' ? 'plus' : 'paperclip') }),
-        U.h('span', { class: 'chat-input', text: ph }),
-        U.h('span', { class: 'chat-compose-ic', html: NV.icon('mic') })
-      ));
+      /* ---------- Поле ввода (ответы выбираются внизу, набор показывается для вида) ---------- */
+      var ph = theme === 'sms' ? 'Текстовое сообщение' : theme === 'market' ? 'Написать продавцу…' : 'Сообщение';
+      if (cfg.role === 'seller') ph = 'Написать покупателю…';
+      var input = U.h('span', { class: 'chat-input' }, U.h('span', { class: 'chat-ph', text: ph }));
+      var sendIc = U.h('span', { class: 'chat-compose-send', html: NV.icon(theme === 'sms' ? 'mic' : 'mic') });
+      var compose = U.h('footer', { class: 'chat-compose', 'aria-hidden': 'true' },
+        U.h('span', { class: 'chat-compose-ic', html: NV.icon(theme === 'sms' ? 'plus' : 'smile') }),
+        input,
+        theme === 'sms' ? null : U.h('span', { class: 'chat-compose-ic', html: NV.icon('paperclip') }),
+        sendIc
+      );
+      root.appendChild(compose);
 
       host.appendChild(root);
 
@@ -199,7 +226,7 @@
       var api = {
         el: root,
         scroller: scroller,
-        sb: theme === 'sms' ? 'dark' : 'dark',
+        sb: theme === 'messenger' ? 'light' : 'dark',
         /** Добавить элемент ленты с «печатает…» и паузой */
         add: async function (item) {
           var t = item.t || 'msg';
@@ -221,13 +248,41 @@
           scrollDown(true);
           return el;
         },
-        /** Ответ пользователя */
+        /** Ответ пользователя: клавиатура, набор текста, отправка */
         say: async function (text) {
-          await ctx.sleep(250 * ctx.speed());
+          var sp = ctx.speed();
+          var kb = NV.apps.keyboard();
+          root.appendChild(kb);
+          root.classList.add('typing-me');
+          await ctx.sleep(30);
+          kb.classList.add('in');
+          sendIc.innerHTML = NV.icon('send');
+          sendIc.classList.add('on');
+          var plain = U.plain(text);
+          var ms = U.clamp(plain.length * 28, 500, 1600) * sp;
+          var steps = Math.max(1, Math.min(plain.length, Math.round(ms / 40)));
+          input.innerHTML = '';
+          var typed = U.h('span', { class: 'chat-typed' });
+          input.appendChild(typed);
+          scrollDown(false);
+          for (var i = 1; i <= steps; i++) {
+            typed.textContent = plain.slice(0, Math.round(plain.length * i / steps));
+            await ctx.sleep(ms / steps);
+          }
+          await ctx.sleep(180 * sp);
           var el = render({ t: 'msg', from: 'me', text: text });
           el.classList.add('pop');
           feed.appendChild(el);
+          input.innerHTML = '';
+          input.appendChild(U.h('span', { class: 'chat-ph', text: ph }));
+          sendIc.innerHTML = NV.icon('mic');
+          sendIc.classList.remove('on');
+          NV.audio.sent();
+          kb.classList.remove('in');
+          root.classList.remove('typing-me');
+          setTimeout(function () { kb.remove(); }, 260);
           scrollDown(true);
+          await ctx.sleep(200 * sp);
           return el;
         },
         show: function () { scrollDown(false); },

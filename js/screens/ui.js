@@ -41,7 +41,7 @@
    * o = { title, back: fn|null, backLabel, actions: [el], tab: 'train'|'lib'|'res'|null, cls }
    */
   UI.page = function (o) {
-    NV.phone.setStatusBar('dark');
+    NV.phone.setStatusBar('page');
     var view = U.h('section', { class: 'view paper' + (o.cls ? ' ' + o.cls : '') });
     var head = U.h('header', { class: 'tv-head' });
     if (o.back) {

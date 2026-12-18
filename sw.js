@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var VERSION = 'nevedus-1.0.0';
+var VERSION = 'nevedus-2.0.0';
 var ASSETS = [
   './',
   'index.html',
@@ -33,12 +33,22 @@ var ASSETS = [
   'js/data/scenarios/05-classifieds.js',
   'js/data/scenarios/06-dropper.js',
   'js/data/scenarios/07-mom.js',
+  'js/data/scenarios/08-operator.js',
+  'js/data/scenarios/09-courier.js',
+  'js/data/scenarios/10-exam.js',
+  'js/data/scenarios/11-skins.js',
+  'js/data/scenarios/12-gift.js',
+  'js/data/scenarios/13-mistake.js',
+  'js/data/scenarios/14-nfc.js',
+  'js/data/scenarios/15-real.js',
   'js/data/blitz.js',
+  'js/data/day.js',
   'js/data/recommendations.js',
   'js/phone/phone.js',
   'js/apps/chat.js',
   'js/apps/call.js',
   'js/apps/browser.js',
+  'js/engine/content.js',
   'js/engine/marks.js',
   'js/engine/dock.js',
   'js/engine/feedback.js',
@@ -53,6 +63,8 @@ var ASSETS = [
   'js/screens/results.js',
   'js/screens/library.js',
   'js/screens/more.js',
+  'js/screens/extras.js',
+  'js/screens/day.js',
   'js/main.js',
   'fonts/caveat-cyrillic-600-normal.woff2',
   'fonts/caveat-cyrillic-700-normal.woff2',
@@ -66,6 +78,12 @@ var ASSETS = [
   'fonts/golos-text-latin-500-normal.woff2',
   'fonts/golos-text-latin-600-normal.woff2',
   'fonts/golos-text-latin-700-normal.woff2',
+  'fonts/roboto-cyrillic-400-normal.woff2',
+  'fonts/roboto-cyrillic-500-normal.woff2',
+  'fonts/roboto-cyrillic-700-normal.woff2',
+  'fonts/roboto-latin-400-normal.woff2',
+  'fonts/roboto-latin-500-normal.woff2',
+  'fonts/roboto-latin-700-normal.woff2',
   'fonts/unbounded-cyrillic-600-normal.woff2',
   'fonts/unbounded-cyrillic-800-normal.woff2',
   'fonts/unbounded-latin-600-normal.woff2',
