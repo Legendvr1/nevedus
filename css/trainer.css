@@ -98,10 +98,6 @@
 }
 .btn-primary:hover:not(:disabled) { background: var(--blue-ink); }
 .btn-primary:disabled { background: #A9B4D3; box-shadow: none; }
-@media (prefers-color-scheme: dark) {
-  .btn-primary { color: #0E1530; }
-  .btn-primary:disabled { background: #343D55; color: #8691AB; }
-}
 .btn-quiet {
   background: var(--card); color: var(--ink);
   box-shadow: 0 0 0 1.5px var(--rule) inset;
@@ -528,8 +524,6 @@
   font-size: 0.82rem; font-weight: 600; color: var(--ink-2); line-height: 1.2;
 }
 .seg-b.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(26, 35, 64, .15); }
-@media (prefers-color-scheme: dark) { .seg-b.on { background: #3C4763; } }
-
 .tech { background: var(--card); border-radius: 16px; box-shadow: 0 0 0 1px var(--rule); margin-bottom: 10px; overflow: hidden; }
 .tech summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
 .tech summary::-webkit-details-marker { display: none; }

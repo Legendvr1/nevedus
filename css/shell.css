@@ -194,10 +194,6 @@ img, svg { display: block; }
   pointer-events: none;
 }
 .screen[data-sb="light"] .nav-pill { --pill-color: rgba(255, 255, 255, .7); }
-@media (prefers-color-scheme: dark) {
-  .screen[data-sb="page"] { --sb-color: #E4E9F5; }
-  .screen[data-sb="page"] .nav-pill { --pill-color: rgba(255, 255, 255, .6); }
-}
 
 /* ---------- Слои ---------- */
 

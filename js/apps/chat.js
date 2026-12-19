@@ -17,27 +17,6 @@
 
   NV.apps = NV.apps || {};
 
-  /** Клавиатура Android (только изображение: ответы выбираются внизу) */
-  NV.apps.keyboard = function () {
-    var rows = ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбю'];
-    var kb = U.h('div', { class: 'kb', 'aria-hidden': 'true' });
-    kb.appendChild(U.h('div', { class: 'kb-sugg' }, U.h('span', { text: 'да' }), U.h('span', { text: 'хорошо' }), U.h('span', { text: 'сейчас' })));
-    rows.forEach(function (r, i) {
-      var row = U.h('div', { class: 'kb-row' });
-      if (i === 2) row.appendChild(U.h('span', { class: 'kb-k kb-f', html: NV.icon('arrowup') }));
-      r.split('').forEach(function (ch) { row.appendChild(U.h('span', { class: 'kb-k', text: ch })); });
-      if (i === 2) row.appendChild(U.h('span', { class: 'kb-k kb-f', html: NV.icon('back') }));
-      kb.appendChild(row);
-    });
-    kb.appendChild(U.h('div', { class: 'kb-row' },
-      U.h('span', { class: 'kb-k kb-f kb-w', text: '?123' }),
-      U.h('span', { class: 'kb-k kb-f', text: ',' }),
-      U.h('span', { class: 'kb-k kb-space', text: 'Русский' }),
-      U.h('span', { class: 'kb-k kb-f', text: '.' }),
-      U.h('span', { class: 'kb-k kb-go kb-w', html: NV.icon('check') })));
-    return kb;
-  };
-
   NV.apps.chat = {
     mount: function (host, cfg, ctx) {
       var theme = cfg.theme || 'messenger';
@@ -248,41 +227,16 @@
           scrollDown(true);
           return el;
         },
-        /** Ответ пользователя: клавиатура, набор текста, отправка */
+        /** Ответ пользователя: выбранное сообщение сразу уходит в чат */
         say: async function (text) {
           var sp = ctx.speed();
-          var kb = NV.apps.keyboard();
-          root.appendChild(kb);
-          root.classList.add('typing-me');
-          await ctx.sleep(30);
-          kb.classList.add('in');
-          sendIc.innerHTML = NV.icon('send');
-          sendIc.classList.add('on');
-          var plain = U.plain(text);
-          var ms = U.clamp(plain.length * 28, 500, 1600) * sp;
-          var steps = Math.max(1, Math.min(plain.length, Math.round(ms / 40)));
-          input.innerHTML = '';
-          var typed = U.h('span', { class: 'chat-typed' });
-          input.appendChild(typed);
-          scrollDown(false);
-          for (var i = 1; i <= steps; i++) {
-            typed.textContent = plain.slice(0, Math.round(plain.length * i / steps));
-            await ctx.sleep(ms / steps);
-          }
-          await ctx.sleep(180 * sp);
+          await ctx.sleep(120 * sp);
           var el = render({ t: 'msg', from: 'me', text: text });
           el.classList.add('pop');
           feed.appendChild(el);
-          input.innerHTML = '';
-          input.appendChild(U.h('span', { class: 'chat-ph', text: ph }));
-          sendIc.innerHTML = NV.icon('mic');
-          sendIc.classList.remove('on');
           NV.audio.sent();
-          kb.classList.remove('in');
-          root.classList.remove('typing-me');
-          setTimeout(function () { kb.remove(); }, 260);
           scrollDown(true);
-          await ctx.sleep(200 * sp);
+          await ctx.sleep(350 * sp);
           return el;
         },
         show: function () { scrollDown(false); },

@@ -90,35 +90,6 @@
   --speed: 1;          /* множитель анимаций; 0 — при «уменьшении движения» */
 }
 
-/* Тёмная тема — по настройке системы. Телефон и его приложения
-   остаются как есть: это «чужие» приложения со своим оформлением. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #E4E9F5;
-    --ink-2: #B3BDD3;
-    --ink-3: #8691AB;
-    --paper: #161B27;
-    --paper-2: #262E40;
-    --grid: rgba(140, 170, 230, 0.07);
-    --rule: #2E3749;
-    --card: #1F2533;
-    --hover: #252C3C;
-    --track: #2E3749;
-    --track-2: #47506A;
-    --blue: #7D9BFF;
-    --blue-ink: #A9BCFF;
-    --blue-soft: #232E4F;
-    --pen: #FF6B81;
-    --pen-soft: #3A1E26;
-    --margin: #8A3A4A;
-    --safe: #4CC79A;
-    --safe-soft: #173329;
-    --risk: #F0A748;
-    --risk-soft: #3A2A14;
-    --desk: #0F131C;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root { --speed: 0; }
 }

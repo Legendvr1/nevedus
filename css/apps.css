@@ -254,34 +254,9 @@
 }
 .chat-messenger .chat-input { background: transparent; padding: 0 6px; }
 .chat-ph { color: var(--a-fg3); }
-.chat-typed { overflow: hidden; white-space: nowrap; max-width: 100%; display: flex; justify-content: flex-end; }
-.chat-typed::after { content: ""; flex: none; width: 2px; height: 18px; margin-left: 1px; background: var(--accent); animation: caret 1s steps(1) infinite; }
-@keyframes caret { 50% { opacity: 0; } }
 .chat-compose-send { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--a-fg2); transition: background-color .15s; }
 .chat-compose-send .ic { width: 22px; height: 22px; }
 .chat-compose-send.on { background: var(--accent); color: #fff; }
-.typing-me .chat-compose { padding-bottom: 8px; }
-
-/* Клавиатура */
-.kb {
-  flex: none; height: 0; overflow: hidden;
-  background: #E8EAED; padding: 0 4px;
-  transition: height calc(.24s * var(--speed)) var(--ease-out);
-}
-.kb.in { height: calc(212px + var(--bottom-safe)); }
-.kb-sugg { display: flex; justify-content: space-around; padding: 7px 0 5px; font-size: 14px; color: #3C4043; }
-.kb-row { display: flex; gap: 4px; justify-content: center; margin-bottom: 7px; }
-.kb-k {
-  flex: 1; max-width: 32px; height: 38px; border-radius: 6px;
-  display: grid; place-items: center;
-  background: #fff; color: #202124; font-size: 17px;
-  box-shadow: 0 1px 0 #B9BCC1;
-}
-.kb-k .ic { width: 18px; height: 18px; }
-.kb-f { background: #D2D5DB; max-width: 40px; }
-.kb-w { max-width: 52px; font-size: 13px; }
-.kb-space { max-width: none; flex: 5; font-size: 13px; color: #5F6368; }
-.kb-go { background: #0B57D0; color: #fff; box-shadow: none; }
 
 /* ---------- Звонок ----------
    Как экран вызова Android: ровный тёмный фон, круглые кнопки,
