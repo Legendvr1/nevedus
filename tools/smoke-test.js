@@ -84,9 +84,12 @@ async function playScenario(page, id, policy, tag) {
   await page.waitForSelector('.brief-title');
   if (tag) await shot(page, tag + '-' + id + '-0-briefing');
   await page.click('.tv-cta .btn-primary');
-  await page.waitForSelector('.ls-note.in');
-  if (tag) await shot(page, tag + '-' + id + '-1-lock');
-  await page.click('.ls-note');
+  // входящий звонок сразу звонит на весь экран, остальное приходит уведомлением
+  await page.waitForSelector('.ls-note.in, .call.is-ringing .call-accept');
+  if (await page.$('.lockscreen:not([hidden]) .ls-note.in')) {
+    if (tag) await shot(page, tag + '-' + id + '-1-lock');
+    await page.click('.ls-note');
+  }
   let declined = false, fbCount = 0, decisions = 0, shotOpts = false;
   for (let guard = 0; guard < 80; guard++) {
     const state = await (await page.waitForFunction(() => {

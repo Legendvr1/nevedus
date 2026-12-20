@@ -66,7 +66,7 @@
           U.h('span', { class: 'fb-stamp', html: NV.icon(V.icon) + '<span>' + V.label + '</span>' }),
           fb.score !== undefined ? U.h('span', { class: 'fb-score', text: fb.score }) : null
         ));
-        body.appendChild(U.h('h3', { class: 'fb-title', id: titleId, text: fb.title }));
+        body.appendChild(U.h('h3', { class: 'fb-title', id: titleId, text: U.nbsp(fb.title) }));
         if (fb.text) body.appendChild(U.h('p', { class: 'fb-text', html: U.rich(fb.text) }));
 
         if (items.length) {

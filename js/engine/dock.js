@@ -41,7 +41,7 @@
         var buttons = options.map(function (o, i) {
           var b = U.h('button', { class: 'opt', type: 'button' },
             U.h('span', { class: 'opt-n', text: String(i + 1), 'aria-hidden': 'true' }),
-            U.h('span', { class: 'opt-t', text: o.text })
+            U.h('span', { class: 'opt-t', text: U.nbsp(o.text) })
           );
           b.addEventListener('click', function () { choose(o, b); });
           list.appendChild(b);
