@@ -34,6 +34,7 @@
   function route() {
     var hash = (location.hash || '').replace('#', '');
     var parts = hash.split('/');
+    if (parts.indexOf('big') > 0) NV.store.setting('big', true); // ссылка «Проверь родных» с крупным текстом
     if (parts[0] === 's' && NV.data.byId[parts[1]]) {
       var a = NV.data.AUDIENCES[parts[2]] ? parts[2] : null;
       if (a && !NV.store.get().audience) NV.store.set({ audience: a });
@@ -50,6 +51,7 @@
     if (hash === 'blitz') { NV.screens.blitz(); return; }
     if (hash === 'results') { NV.screens.results(); return; }
     if (hash === 'library') { NV.screens.library(); return; }
+    if (hash === 'codes') { NV.screens.codes(); return; }
     if (NV.store.get().self !== null && NV.store.get().audience) NV.screens.map();
     else NV.screens.start();
   }
@@ -66,6 +68,7 @@
     NV.ui.init();
     NV.phone.startClock();
     document.documentElement.classList.toggle('fast', !!NV.store.setting('fast'));
+    document.documentElement.classList.toggle('big', !!NV.store.setting('big'));
     desk();
     offline();
     route();

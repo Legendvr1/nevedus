@@ -20,7 +20,7 @@
       day: null,           // «Обычный день»: { best, last, plays }
       seenTech: [],        // встреченные приёмы (для справочника)
       history: [],         // прошлые попытки: {date, index, self}
-      settings: { sound: true, voice: true, fast: false, level: 'normal' }
+      settings: { sound: true, voice: true, fast: false, big: false, level: 'normal' }
     };
   }
 
@@ -54,6 +54,7 @@
       if (v === undefined) return state.settings[k];
       state.settings[k] = v; write(state);
       document.documentElement.classList.toggle('fast', !!state.settings.fast);
+      document.documentElement.classList.toggle('big', !!state.settings.big);
     },
 
     hasProgress: function () {

@@ -73,6 +73,12 @@
     });
     b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Ваши решения' }), ul));
 
+    /* после ошибки — безопасный путь по этой же ситуации */
+    if ((e.kind !== 'win' || sc100 < 80) && NV.screens.rightPathBlock) {
+      var rp = NV.screens.rightPathBlock(sc);
+      if (rp) b.appendChild(rp);
+    }
+
     /* как устроена схема */
     if (sc.debrief) {
       var ol = U.h('ol', { class: 'steps' });

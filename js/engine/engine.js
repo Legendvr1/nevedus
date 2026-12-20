@@ -13,6 +13,7 @@
   function speed() {
     if (window.NV_SPEED) return window.NV_SPEED; // ускорение для автотеста (tools/smoke-test.js)
     if (NV.store.setting('fast')) return 0.35;
+    if (NV.store.setting('big')) return 1.35; // спокойный темп
     return U.reducedMotion() ? 0.5 : 1;
   }
 

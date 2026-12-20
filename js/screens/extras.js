@@ -151,8 +151,9 @@
     var qr = U.h('div', { class: 'qr' });
     var urlEl = U.h('p', { class: 'qr-url' });
 
+    var big = false;
     function link() {
-      return base + (pick ? '#s/' + pick + '/' + forAud : '#a/' + forAud);
+      return base + (pick ? '#s/' + pick + '/' + forAud : '#a/' + forAud) + (big ? '/big' : '');
     }
     function fillSelect() {
       select.innerHTML = '';
@@ -185,7 +186,10 @@
     fillSelect(); draw();
 
     b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Кому' }), whoSeg));
-    b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Что пройти' }), select));
+    var bigBox = U.h('input', { type: 'checkbox', class: 'share-big-cb' });
+    bigBox.addEventListener('change', function () { big = bigBox.checked; draw(); });
+    b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Что пройти' }), select,
+      U.h('label', { class: 'share-big' }, bigBox, U.h('span', { text: 'Крупный текст и спокойный темп — для бабушек и дедушек' }))));
     b.appendChild(U.h('section', { class: 'block' },
       U.h('div', { class: 'qr-box' }, qr,
         U.h('div', { class: 'qr-txt' },

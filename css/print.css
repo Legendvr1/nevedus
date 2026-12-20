@@ -7,3 +7,13 @@ body > *:not(#printable) { display: none !important; }
 #printable .p-sub { margin: 0 0 10pt; color: #333; }
 #printable h2 { font-size: 13pt; margin: 12pt 0 4pt; border-bottom: 1.5pt solid #D61F3C; padding-bottom: 2pt; }
 #printable li { margin-bottom: 3pt; }
+
+
+/* Карточки блица для урока */
+#printable.p-blitz .p-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+#printable .p-card { border: 1pt solid #000; border-radius: 6pt; padding: 8pt 10pt; break-inside: avoid; page-break-inside: avoid; display: flex; flex-direction: column; }
+#printable .p-card-h { font-weight: 700; font-size: 10pt; margin-bottom: 3pt; }
+#printable .p-card-ctx { font-style: italic; font-size: 9.5pt; margin: 0 0 4pt; color: #333; }
+#printable .p-card-text { font-size: 11pt; margin: 0 0 6pt; }
+#printable .p-card-q { font-size: 9.5pt; font-weight: 700; margin: 0 0 6pt; }
+#printable .p-card-a { margin-top: auto; border-top: 1pt dashed #000; padding-top: 5pt; font-size: 9pt; color: #222; }

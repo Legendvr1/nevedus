@@ -34,7 +34,8 @@
       U.h('div', { class: 'set-list' },
         toggle('Звуки и вибрация', 'Рингтон, сигналы сообщений', 'sound'),
         toggle('Озвучка голосом', voiceHint, 'voice', function (on) { if (!on) NV.audio.stopSpeak(); }),
-        toggle('Быстрые сообщения', null, 'fast'))));
+        toggle('Быстрые сообщения', null, 'fast'),
+        toggle('Крупный текст и спокойный темп', 'Удобно для старших родственников', 'big'))));
 
     /* кто проходит и сложность */
     var st = NV.store.get();
@@ -79,6 +80,12 @@
       share.appendChild(U.h('p', { class: 'block-text', text: 'Тренажёр открыт как файл. Опубликуйте его (например, на GitHub Pages) или укажите адрес в js/config.js, и здесь появится QR-код.' }));
     }
     b.appendChild(share);
+
+    /* для учителя и исследования */
+    b.appendChild(U.h('section', { class: 'block' },
+      U.h('h2', { text: 'Для урока и исследования' }),
+      NV.ui.button('Распечатать карточки блица', 'btn-quiet btn-wide', function () { NV.screens.printBlitz(); }, 'print'),
+      NV.ui.button('Расшифровать коды участников', 'btn-quiet btn-wide', function () { NV.screens.codes(); }, 'list')));
 
     /* о проекте */
     b.appendChild(U.h('section', { class: 'block about' },

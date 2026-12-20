@@ -38,6 +38,10 @@
         U.h('span', { text: 'Ситуации для варианта «' + A.short + '», сложность: ' + NV.data.level().name.toLowerCase() })),
       U.h('div', { class: 'bar' }, U.h('span', { style: { width: pct + '%' } }))));
 
+    /* работа над ошибками */
+    var mist = NV.screens.mistakesBlock && NV.screens.mistakesBlock();
+    if (mist) b.appendChild(mist);
+
     /* список */
     var list = U.h('ol', { class: 'map-list' });
     scs.forEach(function (base, i) {

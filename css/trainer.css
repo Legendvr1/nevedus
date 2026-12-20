@@ -633,3 +633,62 @@
 .day-tally { display: grid; gap: 6px; margin: 18px 0 0; }
 .day-tally p { margin: 0; font-size: 0.95rem; color: var(--ink-2); }
 .day-tally b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+
+/* ---------- Как было бы правильно ---------- */
+.rp-list { list-style: none; margin: 0; padding: 0; counter-reset: rp; }
+.rp-list li { position: relative; padding: 0 0 14px 34px; counter-increment: rp; }
+.rp-list li::before {
+  content: counter(rp); position: absolute; left: 0; top: 1px;
+  width: 22px; height: 22px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--safe); color: #fff; font-size: 0.75rem; font-weight: 700;
+}
+.rp-list li.rp-div { padding: 2px 0 10px; counter-increment: none; font-size: 0.82rem; font-weight: 700; color: var(--ink-2); }
+.rp-list li.rp-div::before { content: none; }
+.rp-said { margin: 0 0 4px; font-size: 0.88rem; color: var(--ink-2); font-style: italic; }
+.rp-choice { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 3px; font-weight: 700; font-size: 0.95rem; }
+.rp-choice .ic { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--safe); }
+.rp-why { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--ink-2); }
+.rp-end { display: flex; gap: 8px; align-items: center; margin: 2px 0 0; font-weight: 600; color: var(--safe); }
+.rp-end .ic { width: 18px; height: 18px; }
+
+/* ---------- Работа над ошибками ---------- */
+.mist-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mist-item {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border: 0; border-radius: 14px;
+  background: var(--card); box-shadow: 0 0 0 1px var(--rule);
+  font: inherit; color: var(--ink); text-align: left;
+}
+.mist-item:hover { background: var(--hover); }
+.mist-t { flex: 1; font-weight: 600; font-size: 0.94rem; }
+.mist-go { color: var(--blue); display: flex; }
+.mist-go .ic { width: 18px; height: 18px; }
+.mist.due h2::after { content: "пора повторить"; margin-left: 8px; padding: 1px 8px; border-radius: 8px; background: var(--pen); color: #fff; font-size: 0.7rem; font-weight: 700; vertical-align: 2px; }
+
+/* ---------- Код результата и расшифровка ---------- */
+.code-val {
+  margin: 4px 0 6px; font-size: 1.45rem; font-weight: 700; letter-spacing: .06em;
+  font-variant-numeric: tabular-nums; color: var(--ink); user-select: all;
+}
+.codes-in { width: 100%; min-height: 120px; resize: vertical; font-family: inherit; font-size: 0.95rem; line-height: 1.5; padding: 10px 12px; }
+.codes-wrap { overflow-x: auto; margin: 4px 0 8px; }
+.codes-t { border-collapse: collapse; font-size: 0.85rem; min-width: 100%; }
+.codes-t th, .codes-t td { padding: 6px 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; white-space: nowrap; }
+.codes-t th { font-weight: 700; color: var(--ink-2); }
+.codes-t tr.bad td { color: var(--pen); }
+.codes-sc { white-space: normal !important; min-width: 220px; color: var(--ink-2); }
+
+/* ---------- «Проверь родных»: крупный текст ---------- */
+.share-big { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 0.9rem; color: var(--ink-2); }
+.share-big input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--blue); flex: none; }
+
+/* ---------- Крупный текст ---------- */
+html.big { font-size: 112.5%; }
+.big .bubble { font-size: 18px; }
+.big .call-line { font-size: 19px; }
+.big .call-line-who { font-size: 13.5px; }
+.big .nt-from { font-size: 17px; }
+.big .nt-text { font-size: 16px; }
+.big .chat-name { font-size: 18.5px; }
+.big .ls-date { font-size: 17px; }
