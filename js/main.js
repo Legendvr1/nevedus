@@ -1,7 +1,7 @@
 /*
  * Точка входа: подготовка данных, часы, QR на «столе», офлайн-режим,
  * первый экран. Поддерживаются ссылки вида index.html#bank — сразу
- * в нужную ситуацию (удобно для показа на защите).
+ * в нужную ситуацию.
  */
 (function (NV) {
   'use strict';
@@ -26,7 +26,7 @@
 
   /*
    * Ссылки:
-   *   #bank            — сразу ситуация (для показа на защите)
+   *   #bank            — сразу ситуация
    *   #s/bank/adult    — ситуация в версии для взрослого («Проверь родных»)
    *   #a/teen          — тренажёр с выбранным вариантом
    *   #day             — «Обычный день»
@@ -51,7 +51,6 @@
     if (hash === 'blitz') { NV.screens.blitz(); return; }
     if (hash === 'results') { NV.screens.results(); return; }
     if (hash === 'library') { NV.screens.library(); return; }
-    if (hash === 'codes') { NV.screens.codes(); return; }
     if (NV.store.get().self !== null && NV.store.get().audience) NV.screens.map();
     else NV.screens.start();
   }

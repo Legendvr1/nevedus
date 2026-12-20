@@ -51,7 +51,6 @@
         U.h('b', { class: 'idx-level', text: sum.level.name }),
         U.h('p', { text: sum.level.text })));
     b.appendChild(hero);
-    if (NV.screens.resultCodeBlock) b.appendChild(NV.screens.resultCodeBlock(sum.complete));
 
     if (!sum.complete) {
       var left = (sum.scenariosTotal - sum.scenariosDone) + (sum.blitz ? 0 : 1);

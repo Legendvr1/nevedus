@@ -81,20 +81,10 @@
     }
     b.appendChild(share);
 
-    /* для учителя и исследования */
-    b.appendChild(U.h('section', { class: 'block' },
-      U.h('h2', { text: 'Для урока и исследования' }),
-      NV.ui.button('Распечатать карточки блица', 'btn-quiet btn-wide', function () { NV.screens.printBlitz(); }, 'print'),
-      NV.ui.button('Расшифровать коды участников', 'btn-quiet btn-wide', function () { NV.screens.codes(); }, 'list')));
-
     /* о проекте */
     b.appendChild(U.h('section', { class: 'block about' },
       U.h('h2', { text: 'О проекте' }),
-      U.h('p', { class: 'block-text', text: '«НеВедусь» — интерактивный веб-симулятор защиты от мошенников. Создан как продукт учебно-исследовательского проекта: тренажёр помогает на практике научиться распознавать приёмы социальной инженерии.' }),
-      U.h('dl', { class: 'about-dl' },
-        U.h('dt', { text: 'Автор' }), U.h('dd', { text: cfg.author }),
-        U.h('dt', { text: 'Руководитель' }), U.h('dd', { text: cfg.supervisor }),
-        U.h('dt', { text: 'Организация' }), U.h('dd', { text: cfg.school })),
+      U.h('p', { class: 'block-text', text: '«НеВедусь» — интерактивный веб-симулятор защиты от мошенников. Тренажёр помогает на практике научиться распознавать приёмы социальной инженерии.' }),
       U.h('p', { class: 'fine', text: 'Тренажёр не собирает и не отправляет данные: прогресс хранится только в браузере на этом устройстве.' })));
 
     /* данные */

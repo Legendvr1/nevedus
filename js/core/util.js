@@ -46,8 +46,13 @@
    *   **жирный**
    *   переносы строк — \n
    */
+  /** Неразрывные пробелы в числах и перед знаками рубля и процента: «5 000 ₽» не разорвётся на две строки */
+  U.nbsp = function (text) {
+    return String(text || '').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0').replace(/ (₽|%)/g, '\u00A0$1');
+  };
+
   U.rich = function (text) {
-    var s = U.esc(text || '');
+    var s = U.nbsp(U.esc(text || ''));
     // [фрагмент]{?id} — цель поиска, [фрагмент]{!id} — «ложная цель» с пояснением
     s = s.replace(/\[([^\]]+)\]\{\?([a-z0-9-]+)\}/gi, '<span class="fl" data-hunt="$2">$1</span>');
     s = s.replace(/\[([^\]]+)\]\{!([a-z0-9-]+)\}/gi, '<span class="fl" data-decoy="$2">$1</span>');

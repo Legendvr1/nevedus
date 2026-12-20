@@ -226,7 +226,7 @@ async function runSteps(page, device, tag) {
   await page.click('.btn-primary.btn-wide');
 
   const ids = await page.evaluate(() => NV.data.list().map((s) => s.id));
-  const expected = device.aud === 'teen' ? 12 : 11;
+  const expected = 15;
   if (ids.length !== expected) problems.push(device.name + ': ситуаций для варианта ' + device.aud + ' ' + ids.length + ', ожидалось ' + expected);
   const policies = POLICY === 'mixed' ? ['best', 'worst', 'random'] : [POLICY];
   const scores = [];
@@ -347,7 +347,7 @@ async function playShare(page, tag) {
   await checkOverflow(page, 'проверь родных');
   if (tag) await shot(page, tag + '-share');
   const opts = await page.$$eval('.share-select option', (o) => o.length);
-  if (opts !== 12) problems.push('проверь родных: для взрослого ' + (opts - 1) + ' ситуаций вместо 11');
+  if (opts !== 16) problems.push('проверь родных: для взрослого ' + (opts - 1) + ' ситуаций вместо 15');
   await page.click('.share .seg-b:has-text("Школьнику")');
   await page.selectOption('.share-select', 'skins');
   const u = await page.textContent('.qr-url');
