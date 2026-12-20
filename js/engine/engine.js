@@ -130,6 +130,13 @@
     var banners = [];
 
     /* входящий звонок */
+    if (run.ringFirst && !step.ring && app.ring) {
+      run.ringFirst = false;
+      await app.ring(false, false);
+      run.check();
+      app.answer();
+    }
+    run.ringFirst = false;
     if (step.ring) {
       var canDecline = step.ring.decline !== undefined;
       var again = false;
@@ -253,7 +260,14 @@
         NV.ui.mount(buildView(run), 'forward');
         showBar(run);
         NV.phone.setStatusBar('light');
-        await NV.phone.lockscreen(run.appsEl, sc.lock);
+        // входящий звонок на заблокированном телефоне открывается сразу на весь экран,
+        // а не уведомлением — как в настоящем Android
+        if (sc.lock && sc.lock.app === 'phone' && /Входящий/i.test(sc.lock.text || '')) {
+          if (sc.lock.clock) NV.phone.setClock(sc.lock.clock);
+          run.ringFirst = true;
+        } else {
+          await NV.phone.lockscreen(run.appsEl, sc.lock);
+        }
         run.check();
         var next = sc.start;
         var guard = 0;

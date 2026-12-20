@@ -89,8 +89,8 @@
     }
 
     NV.phone.setClock(clockOf(items[0].min - rnd(15, 40)));
-    NV.phone.setStatusBar('light');
-    var ls = NV.phone.lockView({ hint: 'Нажмите на уведомление, чтобы открыть' });
+    NV.phone.setStatusBar('lock');
+    var ls = NV.phone.lockView({ clock: clockOf(items[0].min) });
     apps.appendChild(ls.el);
     var tick = setInterval(function () { ls.time.textContent = NV.phone.now(); }, 1000);
 
@@ -99,8 +99,12 @@
         bar(i);
         var it = items[i];
         ls.el.hidden = false;
-        ls.el.classList.remove('unlock');
-        NV.phone.setStatusBar('light');
+        ls.el.classList.remove('unlock', 'auth');
+        ls.hint.textContent = 'Проведите вверх, чтобы открыть';
+        var hour = Math.floor(it.min / 60);
+        ls.el.classList.toggle('ls-night', hour < 7 || hour >= 18);
+        ls.el.classList.toggle('ls-day', !(hour < 7 || hour >= 18));
+        NV.phone.setStatusBar('lock');
         await run.sleep((i ? 900 : 1300) * run.speed());
         NV.phone.setClock(clockOf(it.min));
         ls.time.textContent = NV.phone.now();
@@ -165,7 +169,9 @@
     setTimeout(function () { if (!run.dead) card.focus({ preventScroll: true }); }, 300);
     await new Promise(function (resolve) { card.addEventListener('click', resolve, { once: true }); });
     run.check();
+    card.classList.add('opening');
     NV.audio.unlock();
+    await NV.phone.unlockAnim(ls);
     await hideLock(run, ls);
     card.remove();
 

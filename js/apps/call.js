@@ -40,12 +40,15 @@
       var slot = U.h('div', { class: 'call-dock-slot' });
 
       var hang = U.h('button', { class: 'call-btn call-end call-hang', type: 'button', 'aria-label': 'Положить трубку', html: NV.icon('callend') });
-      var accept = U.h('button', { class: 'call-btn call-accept', type: 'button', 'aria-label': 'Ответить на звонок', html: NV.icon('phone') });
-      var decline = U.h('button', { class: 'call-btn call-end', type: 'button', 'aria-label': 'Отклонить вызов', html: NV.icon('callend') });
-
+      /* Входящий вызов как в Android: кнопку с трубкой тянут вверх — ответить,
+         вниз — отклонить. Подписи над и под ней тоже нажимаются (для мыши). */
+      var accept = U.h('button', { class: 'call-btn call-accept call-knob', type: 'button', 'aria-label': 'Ответить на звонок. Стрелка вниз — отклонить', html: NV.icon('phone') });
+      var upHint = U.h('button', { class: 'call-sw-hint call-sw-up', type: 'button', tabindex: '-1', html: NV.icon('chevup') + '<span>Проведите вверх, чтобы ответить</span>' });
+      var decline = U.h('button', { class: 'call-sw-hint call-sw-down call-decline', type: 'button', html: '<span>Проведите вниз, чтобы отклонить</span>' + NV.icon('chevdown') });
       var ringing = U.h('div', { class: 'call-ringing' },
-        U.h('div', { class: 'call-ring-opt' }, decline, U.h('span', { text: 'Отклонить' })),
-        U.h('div', { class: 'call-ring-opt' }, accept, U.h('span', { text: 'Ответить' }))
+        upHint,
+        U.h('div', { class: 'call-track' }, accept),
+        decline
       );
 
       var controls = U.h('div', { class: 'call-controls', hidden: true },
@@ -87,17 +90,68 @@
             ringing.hidden = false; controls.hidden = true;
             status.textContent = again ? 'Звонит снова' : '';
             decline.disabled = canDecline === false;
-            decline.parentNode.classList.toggle('off', canDecline === false);
+            decline.classList.toggle('off', canDecline === false);
             NV.audio.ring();
+            var finished = false, drag = null, moved = false;
             var done = function (res) {
+              if (finished) return;
+              finished = true;
               NV.audio.stopRing();
-              accept.removeEventListener('click', onA); decline.removeEventListener('click', onD);
+              accept.removeEventListener('click', onA); decline.removeEventListener('click', onD); upHint.removeEventListener('click', onUpHint);
+              accept.removeEventListener('pointerdown', onDown); accept.removeEventListener('keydown', onKey);
+              window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+              accept.style.transform = '';
               resolve(res);
             };
-            var onA = function () { done('accept'); };
+            var bounce = function () {
+              ringing.classList.remove('nudge'); void ringing.offsetWidth; ringing.classList.add('nudge');
+            };
+            /* нажатие мышью отвечает сразу, касание пальцем — подсказывает свайп */
+            var lastType = 'mouse';
+            var onA = function () {
+              if (moved) { moved = false; return; }
+              if (lastType === 'touch') { bounce(); return; }
+              done('accept');
+            };
             var onD = function () { if (!decline.disabled) done('decline'); };
+            var onUpHint = function () { done('accept'); };
+            var onDown = function (e) {
+              lastType = e.pointerType || 'mouse';
+              drag = { y: e.clientY, id: e.pointerId };
+              moved = false;
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', onUp);
+            };
+            var onMove = function (e) {
+              if (!drag || e.pointerId !== drag.id) return;
+              var dy = e.clientY - drag.y;
+              if (dy > 0 && decline.disabled) dy = dy * 0.2;
+              if (Math.abs(dy) > 6) moved = true;
+              accept.style.transform = 'translateY(' + U.clamp(dy, -110, 110) + 'px)';
+              ringing.classList.toggle('to-up', dy < -40);
+              ringing.classList.toggle('to-down', dy > 40 && !decline.disabled);
+            };
+            var onUp = function (e) {
+              if (!drag || e.pointerId !== drag.id) return;
+              var dy = e.clientY - drag.y;
+              drag = null;
+              window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp);
+              ringing.classList.remove('to-up', 'to-down');
+              accept.style.transform = '';
+              if (dy < -70) done('accept');
+              else if (!moved && lastType === 'touch') { lastType = 'mouse'; bounce(); moved = true; }
+              else if (dy > 70 && !decline.disabled) done('decline');
+              else if (moved) bounce();
+            };
+            var onKey = function (e) {
+              if (e.key === 'ArrowUp') { e.preventDefault(); done('accept'); }
+              if (e.key === 'ArrowDown' && !decline.disabled) { e.preventDefault(); done('decline'); }
+            };
             accept.addEventListener('click', onA);
+            accept.addEventListener('pointerdown', onDown);
+            accept.addEventListener('keydown', onKey);
             decline.addEventListener('click', onD);
+            upHint.addEventListener('click', onUpHint);
             setTimeout(function () { accept.focus({ preventScroll: true }); }, 300);
           });
         },

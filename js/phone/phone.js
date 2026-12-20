@@ -9,12 +9,12 @@
 
   /* Приложения в уведомлениях: цвет значка + иконка */
   var APPS = {
-    messenger: { name: 'Мессенджер', bg: '#2A8597', icon: 'message' },
-    sms: { name: 'Сообщения', bg: '#1A73E8', icon: 'sms' },
+    messenger: { name: 'Мессенджер', bg: '#2A8597', icon: 'message', conv: true },
+    sms: { name: 'Сообщения', bg: '#1A73E8', icon: 'sms', conv: true },
     phone: { name: 'Телефон', bg: '#188038', icon: 'phone' },
-    market: { name: 'Барахолка', bg: '#6E44D4', icon: 'tag' },
+    market: { name: 'Барахолка', bg: '#6E44D4', icon: 'tag', conv: true },
     bank: { name: 'Галактика Банк', bg: '#3B2C8F', icon: 'bank' },
-    jobs: { name: 'Мессенджер', bg: '#2A8597', icon: 'message' },
+    jobs: { name: 'Мессенджер', bg: '#2A8597', icon: 'message', conv: true },
     shop: { name: 'ВсёТут', bg: '#D0402B', icon: 'bag' },
     gos: { name: 'Госпортал', bg: '#1F5FB4', icon: 'badge' },
     mail: { name: 'Почта', bg: '#C5221F', icon: 'mail' },
@@ -79,36 +79,132 @@
     bar.hidden = false;
   };
 
-  /** Карточка уведомления в стиле Android */
+  /* Аватар отправителя: инициалы или силуэт для номера телефона */
+  function avatar(from, size) {
+    var name = U.plain(from || '');
+    var isNum = /^[+\d(]/.test(name);
+    var letters = isNum ? '' : name.replace(/[«»"]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+    var bg = isNum ? '#8E918F' : U.avatarColor(name);
+    return '<span class="nt-face" style="background:' + bg + ';width:' + size + 'px;height:' + size + 'px">' +
+      (isNum || !letters ? NV.icon('user') : '<b>' + U.esc(letters) + '</b>') + '</span>';
+  }
+
+  /**
+   * Карточка уведомления в стиле Android 14. Переписка (мессенджер, СМС,
+   * чат объявлений) — с аватаром отправителя и значком приложения на нём,
+   * остальное — со значком и названием приложения в заголовке.
+   */
   function noteCard(tag, n, cls) {
-    var head = U.h('span', { class: 'nt-head' },
-      U.h('span', { class: 'nt-ic', html: P.appIcon(n.app, 18) }),
-      U.h('span', { class: 'nt-app', text: n.appName || P.appName(n.app) }),
-      U.h('span', { class: 'nt-time', text: '• ' + (n.time || 'сейчас') }));
-    var body = U.h('span', { class: 'nt-body' },
-      U.h('span', { class: 'nt-from', text: n.from }),
-      U.h('span', { class: 'nt-text', html: n.rich ? U.rich(n.text) : U.esc(U.plain(n.text)) }));
-    var el = U.h(tag, { class: 'nt ' + (cls || '') }, head, body);
+    var A = APPS[n.app] || APPS.messenger;
+    var appName = n.appName || A.name;
+    var time = n.time || 'сейчас';
+    var text = U.h('span', { class: 'nt-text', html: n.rich ? U.rich(n.text) : U.esc(U.plain(n.text)) });
+    var exp = U.h('span', { class: 'nt-exp', 'aria-hidden': 'true', html: NV.icon('chevdown') });
+    var el;
+    if (A.conv) {
+      el = U.h(tag, { class: 'nt nt-conv ' + (cls || '') },
+        U.h('span', { class: 'nt-av', 'aria-hidden': 'true', html: avatar(n.from, 40) + '<span class="nt-badge">' + P.appIcon(n.app, 18) + '</span>' }),
+        U.h('span', { class: 'nt-main' },
+          U.h('span', { class: 'nt-top' },
+            U.h('span', { class: 'nt-from', text: n.from }),
+            U.h('span', { class: 'nt-time', text: time })),
+          text),
+        exp);
+    } else {
+      el = U.h(tag, { class: 'nt nt-app-style ' + (cls || '') },
+        U.h('span', { class: 'nt-head' },
+          U.h('span', { class: 'nt-ic', html: P.appIcon(n.app, 20) }),
+          U.h('span', { class: 'nt-app', text: appName, style: 'color:' + A.bg }),
+          U.h('span', { class: 'nt-time', text: '• ' + time })),
+        U.h('span', { class: 'nt-body' },
+          U.h('span', { class: 'nt-from', text: n.from }),
+          text),
+        exp);
+    }
     if (tag === 'button') el.type = 'button';
     return el;
   }
   P.noteCard = noteCard;
 
-  /** Экран блокировки без уведомлений (основа для «Обычного дня») */
+  /* Старые уведомления, которые уже лежали на экране: среди них и приходит
+     новое — как в жизни, подозрительное теряется среди обычного. */
+  var OLDER = {
+    teen: [
+      { app: 'school', from: 'Новая оценка', text: 'История: 5. Учитель: Морозова И. В.', time: '2 ч' },
+      { app: 'calendar', from: 'Секция по плаванию', text: 'Завтра, 17:30–19:00', time: '3 ч' },
+      { app: 'game', from: 'Игровой клуб', text: 'Друг Тёма сейчас в сети', time: '25 мин.' },
+      { app: 'system', from: 'Обновления', text: 'Обновлено приложений: 3', time: '5 ч' }
+    ],
+    adult: [
+      { app: 'calendar', from: 'Созвон с отделом', text: 'Завтра, 10:00–10:30', time: '2 ч' },
+      { app: 'mail', from: 'Ольга Петрова', text: 'Отчёт за неделю — во вложении', time: '1 ч' },
+      { app: 'system', from: 'Обновления', text: 'Обновлено приложений: 3', time: '5 ч' },
+      { app: 'school', from: 'Электронный дневник', text: 'Родительское собрание в четверг, 18:30', time: '4 ч' }
+    ]
+  };
+  var WALL = '<svg class="ls-wall" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<rect width="390" height="844" fill="var(--w0)"/>' +
+    '<path fill="var(--w1)" d="M0 520C60 470 120 455 190 492S320 540 390 498V844H0Z"/>' +
+    '<path fill="var(--w2)" d="M0 600C70 560 150 548 220 585S340 640 390 606V844H0Z"/>' +
+    '<path fill="var(--w3)" d="M0 690C80 650 140 640 210 672S330 730 390 700V844H0Z"/>' +
+    '<path fill="var(--w4)" d="M0 772C90 742 170 736 250 760S350 792 390 780V844H0Z"/>' +
+    '</svg>';
+
+  /**
+   * Экран блокировки. o = { clock, date, older: false — без старых
+   * уведомлений, hint }
+   */
   P.lockView = function (o) {
     o = o || {};
+    var h = parseInt(String(o.clock || nowText()).split(':')[0], 10);
+    var night = isNaN(h) || h < 7 || h >= 18;
     var timeEl = U.h('div', { class: 'ls-time', text: o.clock || nowText() });
-    var dateEl = U.h('div', { class: 'ls-date', text: U.fmtDateShort(o.date ? new Date(o.date) : new Date()) });
+    var dateEl = U.h('div', { class: 'ls-date' },
+      U.h('span', { text: U.fmtDateShort(o.date ? new Date(o.date) : new Date()) }),
+      U.h('span', { class: 'ls-weather', html: NV.icon(night ? 'cloud' : 'cloudsun') + '<span>−3 °C</span>' }));
     var notes = U.h('div', { class: 'ls-notes' });
-    var hint = U.h('p', { class: 'ls-hint', text: o.hint || 'Нажмите на уведомление, чтобы открыть' });
-    var view = U.h('div', { class: 'lockscreen' },
+    var aud = NV.data && NV.data.audience ? NV.data.audience() : 'adult';
+    var older = o.older === false ? [] : (OLDER[aud] || OLDER.adult);
+    var shelf = null;
+    if (older.length) {
+      older.slice(0, 2).forEach(function (n) { notes.appendChild(noteCard('div', n, 'ls-old')); });
+      shelf = U.h('div', { class: 'ls-shelf', 'aria-hidden': 'true' });
+      older.slice(2).forEach(function (n) { shelf.insertAdjacentHTML('beforeend', '<span>' + NV.icon((APPS[n.app] || APPS.system).icon) + '</span>'); });
+    }
+    var hint = U.h('p', { class: 'ls-hint', text: o.hint || 'Проведите вверх, чтобы открыть' });
+    var finger = U.h('span', { class: 'ls-finger', html: NV.icon('fingerprint') });
+    var view = U.h('div', { class: 'lockscreen ' + (night ? 'ls-night' : 'ls-day') },
+      U.h('div', { class: 'ls-bg', html: WALL }),
+      U.h('span', { class: 'ls-padlock', 'aria-hidden': 'true', html: NV.icon('lock') }),
       U.h('div', { class: 'ls-head' }, timeEl, dateEl),
       notes,
+      shelf,
       U.h('div', { class: 'ls-foot', 'aria-hidden': 'true' },
-        U.h('span', { class: 'ls-btn', html: NV.icon('phone') }),
-        U.h('span', { class: 'ls-lock' }, U.h('span', { html: NV.icon('fingerprint') }), hint),
+        U.h('span', { class: 'ls-btn', html: NV.icon('flashlight') }),
+        U.h('span', { class: 'ls-lock' }, finger, hint),
         U.h('span', { class: 'ls-btn', html: NV.icon('camera') })));
+
+    /* свайп вверх по экрану открывает самое новое уведомление */
+    var sy = null;
+    view.addEventListener('pointerdown', function (e) { if (!e.target.closest('.nt')) sy = e.clientY; });
+    view.addEventListener('pointerup', function (e) {
+      if (sy !== null && sy - e.clientY > 60) {
+        var card = notes.querySelector('.ls-note.in');
+        if (card) card.click();
+      }
+      sy = null;
+    });
     return { el: view, notes: notes, time: timeEl, hint: hint };
+  };
+
+  /** Разблокировка отпечатком после нажатия на уведомление */
+  P.unlockAnim = function (ls) {
+    return new Promise(function (resolve) {
+      if (U.reducedMotion()) { resolve(); return; }
+      ls.el.classList.add('auth');
+      ls.hint.textContent = 'Разблокировано';
+      setTimeout(resolve, 380);
+    });
   };
 
   /**
@@ -118,12 +214,12 @@
    */
   P.lockscreen = function (host, n) {
     return new Promise(function (resolve) {
-      P.setStatusBar('light');
+      P.setStatusBar('lock');
       if (n.clock) P.setClock(n.clock);
       var ls = P.lockView({ clock: n.clock, date: n.date });
       var card = noteCard('button', n, 'ls-note');
-      card.setAttribute('aria-label', 'Открыть уведомление: ' + n.from);
-      ls.notes.appendChild(card);
+      card.setAttribute('aria-label', 'Открыть уведомление: ' + U.plain(n.from));
+      ls.notes.insertBefore(card, ls.notes.firstChild);
       host.appendChild(ls.el);
       setTimeout(function () {
         card.classList.add('in');
@@ -131,9 +227,12 @@
         NV.audio.vibrate([150]);
       }, 450 * (U.reducedMotion() ? 0 : 1));
       card.addEventListener('click', function () {
+        card.classList.add('opening');
         NV.audio.unlock();
-        ls.el.classList.add('unlock');
-        setTimeout(function () { ls.el.remove(); resolve(); }, U.reducedMotion() ? 0 : 300);
+        P.unlockAnim(ls).then(function () {
+          ls.el.classList.add('unlock');
+          setTimeout(function () { ls.el.remove(); P.setStatusBar('dark'); resolve(); }, U.reducedMotion() ? 0 : 300);
+        });
       }, { once: true });
       setTimeout(function () { card.focus({ preventScroll: true }); }, 500);
     });

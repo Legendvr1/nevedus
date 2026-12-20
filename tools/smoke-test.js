@@ -102,7 +102,7 @@ async function playScenario(page, id, policy, tag) {
     if (state === 'end') break;
     if (state === 'ring') {
       if (tag && !declined) await shot(page, tag + '-' + id + '-ring');
-      const canDecline = await page.$('.call.is-ringing .call-ring-opt:not(.off) .call-end');
+      const canDecline = await page.$('.call.is-ringing .call-decline:not(.off)');
       if (policy === 'best' && !declined && canDecline) { declined = true; await canDecline.click(); }
       else await page.click('.call.is-ringing .call-accept');
       await page.waitForTimeout(150);

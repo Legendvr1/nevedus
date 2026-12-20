@@ -186,14 +186,17 @@ img, svg { display: block; }
 .sb-icons { display: flex; align-items: center; gap: 5px; }
 .sb-icons svg { fill: currentColor; }
 
-.screen[data-sb="light"] { --sb-color: #fff; }
+.screen[data-sb="light"], .screen[data-sb="lock"] { --sb-color: #fff; }
+.sb-carrier { display: none; }
+.screen[data-sb="lock"] .sb-time { display: none; }
+.screen[data-sb="lock"] .sb-carrier { display: inline; }
 
 .nav-pill {
   position: absolute; z-index: 70; bottom: 7px; left: 50%; margin-left: -54px;
   width: 108px; height: 4px; border-radius: 2px; background: var(--pill-color, rgba(31, 31, 31, .55));
   pointer-events: none;
 }
-.screen[data-sb="light"] .nav-pill { --pill-color: rgba(255, 255, 255, .7); }
+.screen[data-sb="light"] .nav-pill, .screen[data-sb="lock"] .nav-pill { --pill-color: rgba(255, 255, 255, .7); }
 
 /* ---------- Слои ---------- */
 
