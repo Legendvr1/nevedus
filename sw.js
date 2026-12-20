@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var VERSION = 'nevedus-2.1.0';
+var VERSION = 'nevedus-2.1.1';
 var ASSETS = [
   './',
   'index.html',
@@ -102,6 +102,7 @@ var ASSETS = [
   'audio/voice/05d5d47b.mp3',
   'audio/voice/07c93a73.mp3',
   'audio/voice/08fffe01.mp3',
+  'audio/voice/0c410ca6.mp3',
   'audio/voice/12f9cacf.mp3',
   'audio/voice/1355ea61.mp3',
   'audio/voice/13bf3893.mp3',
@@ -132,6 +133,7 @@ var ASSETS = [
   'audio/voice/85637950.mp3',
   'audio/voice/89952207.mp3',
   'audio/voice/8dcb8e22.mp3',
+  'audio/voice/8e607035.mp3',
   'audio/voice/932054e4.mp3',
   'audio/voice/9770a8b3.mp3',
   'audio/voice/98b288ea.mp3',
@@ -144,6 +146,7 @@ var ASSETS = [
   'audio/voice/b3fb5034.mp3',
   'audio/voice/c11312df.mp3',
   'audio/voice/c3baf297.mp3',
+  'audio/voice/c64a4985.mp3',
   'audio/voice/d33efd1b.mp3',
   'audio/voice/d4242bd3.mp3',
   'audio/voice/db5c915a.mp3',
@@ -158,7 +161,8 @@ var ASSETS = [
   'audio/voice/f589acf8.mp3',
   'audio/voice/f5a373b2.mp3',
   'audio/voice/f61b4428.mp3',
-  'audio/voice/fd6c54e7.mp3'
+  'audio/voice/fd6c54e7.mp3',
+  'audio/voice/fe1bca4a.mp3'
 ];
 
 self.addEventListener('install', function (e) {
