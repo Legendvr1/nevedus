@@ -322,6 +322,14 @@
 .call-grid .ic { width: 24px; height: 24px; }
 .call:has(.dock) .call-grid { display: none; }
 .call-hang { width: 96px; height: 56px; border-radius: 28px; }
+/* пока открыт разбор, шапка звонка сжимается — субтитрам нужно место */
+.fb-open .call-head { flex-direction: row; justify-content: center; align-items: baseline; gap: 10px; padding-top: calc(var(--top-safe) + 10px); padding-bottom: 4px; }
+.fb-open .call .call-name { font-size: 18px; white-space: nowrap; }
+.fb-open .call .call-status { font-size: 13px; white-space: nowrap; }
+.fb-open .call-number, .fb-open .call-label { display: none; }
+.fb-open .call-status { margin-top: 0; }
+.fb-open .call-controls { display: none; }
+.fb-open .call-cap { margin-bottom: 0; border-radius: 20px 20px 0 0; }
 .call-hang .ic { width: 26px; height: 26px; }
 
 /* ---------- Браузер (как Chrome для Android) ---------- */

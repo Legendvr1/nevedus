@@ -122,22 +122,24 @@
      */
     speak: function (text, opts) {
       opts = opts || {};
-      if (NV.store.setting('voice') && !opts.female) {
-        var clip = A.clipFor(text);
+      if (NV.store.setting('voice')) {
+        var clip = A.clipFor(text, opts.female ? 'f' : 'm');
         if (clip) return A.playClip(clip).then(function (ok) { return ok || A.speakSynth(text, opts); });
       }
       return A.speakSynth(text, opts);
     },
     /**
-     * Мужские реплики звонков записаны заранее нейросетевыми голосами Piper
-     * (denis и dmitri, CC0): js/data/voice-clips.js хранит ключи готовых файлов.
-     * Ключ — FNV-1a по тексту реплики; если записи нет, говорит голос браузера.
+     * Реплики звонков и голосовые сообщения записаны заранее нейросетью F5-TTS:
+     * js/data/voice-clips.js хранит ключи готовых файлов. Ключ — FNV-1a по строке
+     * «пол|текст» (одну фразу могут говорить и мама, и сын). Нет записи — говорит
+     * голос браузера.
      */
-    clipFor: function (text) {
+    clipFor: function (text, gender) {
       var list = NV.data && NV.data.voiceClips;
       if (!list || !list.length) return null;
+      var s = (gender || 'm') + '|' + text;
       var h = 0x811C9DC5;
-      for (var i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
       var k = ('0000000' + h.toString(16)).slice(-8);
       return list.indexOf(k) >= 0 ? 'audio/voice/' + k + '.mp3' : null;
     },

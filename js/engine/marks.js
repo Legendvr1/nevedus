@@ -87,7 +87,7 @@
       rects = rects.filter(function (r) { return r.width > 0 && r.height > 0; });
       var visible = rects.some(function (r) { return r.bottom > C.top && r.top < C.bottom && r.right > C.left && r.left < C.right; });
       it.g.style.display = visible ? '' : 'none';
-      it.num.style.display = visible && it.n !== '' ? '' : 'none';
+      it.num.style.display = visible && it.n !== '' && !it.inl ? '' : 'none';
       if (!visible) return;
 
       var bx, by;
@@ -105,6 +105,10 @@
           line.setAttribute('y1', y + h + 1); line.setAttribute('y2', y + h + 1);
           if (it.dim) holes += roundRect(x - 2, y - 1, w + 4, h + 4, 4);
         });
+        if (it.inl && it.dim) {
+          var ir = it.inl.getBoundingClientRect();
+          if (ir.width) holes += roundRect(ir.left - H.left - 1, ir.top - H.top - 1, ir.width + 2, ir.height + 2, 9);
+        }
         var last = rects[rects.length - 1];
         bx = last.right - H.left + 4; by = last.top - H.top - 6;
       } else {
@@ -159,8 +163,14 @@
     var badge = U.h('span', { class: 'mk-num' + (opts.dashed ? ' mk-num-miss' : ''), text: n });
     badge.style.setProperty('--mk-delay', (opts.delay || 0) + 'ms');
     L.layer.appendChild(badge);
+    var inl = null;
+    if (inline && n !== '') {
+      inl = U.h('span', { class: 'mk-inl' + (opts.dashed ? ' mk-inl-miss' : ''), text: n, 'aria-hidden': 'true' });
+      inl.style.setProperty('--mk-delay', (opts.delay || 0) + 'ms');
+      el.insertAdjacentElement('afterend', inl);
+    }
     var it = {
-      el: el, inline: inline, g: g, box: box, num: badge, n: n, clip: clip, clipRect: clipRect,
+      el: el, inline: inline, g: g, box: box, num: badge, inl: inl, n: n, clip: clip, clipRect: clipRect,
       dim: !!opts.dim, pad: inline ? 0 : (opts.pad !== undefined ? opts.pad : 5), radius: inline ? 4 : radiusOf(el)
     };
     el._mkItem = it;
@@ -180,6 +190,7 @@
         var inside = root === L.host || root.contains(it.el) || L.host.contains(root) || root.contains(L.host);
         if (!inside) { keep.push(it); return; }
         it.g.remove(); it.num.remove(); it.clip.remove();
+        if (it.inl) it.inl.remove();
         if (it.el) { it.el.classList.remove('pen-marked'); delete it.el._mkItem; }
       });
       L.items = keep;
@@ -196,6 +207,24 @@
       sc.classList.remove('pen-reserve');
       sc.style.removeProperty('--reserve');
     });
+  };
+
+  /** Мигнуть пометкой с номером n внутри root и прокрутить к ней */
+  M.blink = function (root, n) {
+    var els = [];
+    hosts.forEach(function (L) {
+      L.items.forEach(function (it) {
+        if (it.n !== String(n) || !root.contains(it.el)) return;
+        els.push(it.el);
+        var parts = [it.num, it.g, it.inl].filter(Boolean);
+        parts.forEach(function (x) { x.classList.remove('mk-blink'); });
+        void it.num.offsetWidth;
+        parts.forEach(function (x) { x.classList.add('mk-blink'); });
+        setTimeout(function () { parts.forEach(function (x) { x.classList.remove('mk-blink'); }); }, 1700);
+      });
+    });
+    var sheet = document.querySelector('.fb-sheet');
+    if (els.length) M.reveal(els, sheet ? sheet.getBoundingClientRect().top : window.innerHeight);
   };
 
   /**
