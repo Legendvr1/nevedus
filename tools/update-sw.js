@@ -13,8 +13,13 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const fromHtml = [...html.matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|svg|png|webmanifest))"/g)].map((m) => m[1]);
 const fonts = fs.readdirSync(path.join(ROOT, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => 'fonts/' + f);
 const imgs = fs.readdirSync(path.join(ROOT, 'img')).map((f) => 'img/' + f);
-const voiceDir = path.join(ROOT, 'audio/voice');
-const voice = fs.existsSync(voiceDir) ? fs.readdirSync(voiceDir).filter((f) => f.endsWith('.mp3')).map((f) => 'audio/voice/' + f) : [];
+// Кэшируем только записи из js/data/voice-clips.js: их и проигрывает сайт.
+const clipsFile = path.join(ROOT, 'js/data/voice-clips.js');
+const clipsList = fs.existsSync(clipsFile) ? (fs.readFileSync(clipsFile, 'utf8').match(/voiceClips = (\[[^\]]*\])/) || [])[1] : null;
+const voice = clipsList ? JSON.parse(clipsList).map((k) => 'audio/voice/' + k + '.mp3') : [];
+voice.forEach((f) => {
+  if (!fs.existsSync(path.join(ROOT, f))) throw new Error('Нет файла озвучки: ' + f);
+});
 const assets = ['./', 'index.html', ...new Set([...fromHtml, ...fonts, ...imgs, ...voice])];
 
 const cfg = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
