@@ -42,13 +42,13 @@
 
   /**
    * Мини-разметка в текстах сценариев:
-   *   [фрагмент]{flag-id}  — фрагмент, который потом обведёт красная ручка
+   *   [фрагмент]{flag-id}  — фрагмент, который потом подсветит разбор
    *   **жирный**
    *   переносы строк — \n
    */
-  /** Неразрывные пробелы в числах и перед знаками рубля и процента: «5 000 ₽» не разорвётся на две строки */
+  /** Неразрывные пробелы в числах, перед тире и знаками рубля и процента: «5 000 ₽» не разорвётся на две строки */
   U.nbsp = function (text) {
-    return String(text || '').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0').replace(/ (₽|%)/g, '\u00A0$1');
+    return String(text || '').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0').replace(/ (₽|%)/g, '\u00A0$1').replace(/ ([—–]) /g, '\u00A0$1 ');
   };
 
   U.rich = function (text) {
@@ -163,7 +163,7 @@
     qr.make();
     var n = qr.getModuleCount(), path = '';
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
-    return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" role="img" aria-label="QR-код со ссылкой на тренажёр"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + path + '" fill="#1A2340"/></svg>';
+    return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" role="img" aria-label="QR-код со ссылкой на тренажёр"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + path + '" fill="#17181C"/></svg>';
   };
 
   NV.util = U;

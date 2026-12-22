@@ -125,6 +125,7 @@
           if (tId) clearInterval(tId);
           document.removeEventListener('keydown', onKey);
           if (opts.hangButton) opts.hangButton.removeEventListener('click', onHang);
+          if (btn) NV.motion.from(btn);
           dock.classList.add('decided');
           buttons.forEach(function (b) { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
           if (btn) btn.classList.add('chosen');

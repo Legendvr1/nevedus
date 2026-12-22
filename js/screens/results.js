@@ -12,7 +12,7 @@
     rows.forEach(function (r) {
       var none = r.pct === null;
       var weak = !none && r.pct < 50;
-      var li = U.h('li', { class: 'meter' + (weak ? ' weak' : '') + (none ? ' none' : ''), title: r.hint || '' },
+      var li = U.h('li', { class: 'meter' + (weak ? ' weak' : '') + (none ? ' none' : NV.ui.scoreCls(r.pct) === 'mid' ? ' mid' : ''), title: r.hint || '' },
         U.h('span', { class: 'meter-name' },
           r.icon ? U.h('span', { html: NV.icon(r.icon) }) : null,
           U.h('span', { text: r.name }),
@@ -42,9 +42,9 @@
     if (sum.complete) NV.store.finishAttempt(sum.index);
 
     /* --- индекс --- */
-    var hero = U.h('div', { class: 'idx' },
+    var hero = U.h('div', { class: 'idx ' + NV.ui.scoreCls(sum.index) },
       U.h('div', { class: 'idx-num-wrap' },
-        U.h('span', { class: 'idx-num ' + NV.ui.scoreCls(sum.index), text: String(sum.index) }),
+        U.h('span', { class: 'idx-num', text: String(sum.index) }),
         U.h('span', { class: 'idx-of', text: 'из 100' })),
       U.h('div', { class: 'idx-txt' },
         U.h('span', { class: 'idx-label', text: 'Индекс защищённости' }),

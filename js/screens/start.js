@@ -16,26 +16,19 @@
     b.appendChild(U.h('h1', { class: 'start-brand', text: 'НеВедусь' }));
     b.appendChild(U.h('p', { class: 'start-sub', text: 'Тренажёр защиты от мошенников' }));
 
-    /* Живая демонстрация механики: красная ручка разбирает СМС */
-    var demo = U.h('div', { class: 'start-demo', 'data-mk-host': '', 'aria-label': 'Пример разбора мошеннического сообщения' },
-      U.h('div', { class: 'start-demo-from', html: NV.phone.appIcon('sms', 20) + '<span>Сообщения</span><span>• сейчас</span>' }),
-      U.h('b', { class: 'start-demo-who', text: 'Galaktika' }),
-      U.h('p', { class: 'start-demo-text', html: U.rich('Ваша карта заблокирована! [Срочно]{d1} подтвердите личность: [galaktika-bank.ru.unlock.top]{d2} и [введите код из СМС]{d3}.') })
-    );
-    var legend = U.h('ol', { class: 'start-legend', 'aria-label': 'Красные флаги в примере' },
-      U.h('li', { text: 'давят на срочность' }),
-      U.h('li', { text: 'чужой домен: unlock.top' }),
-      U.h('li', { text: 'код не сообщают никому' })
-    );
-    b.appendChild(U.h('div', { class: 'start-hero' }, demo, legend));
-    setTimeout(function () {
-      ['d1', 'd2', 'd3'].forEach(function (id, i) {
-        var el = demo.querySelector('[data-flag="' + id + '"]');
-        NV.marks.mark(el, i + 1, { delay: i * 70 });
-      });
-    }, 420);
+    /* Уведомление мошенника смахивают в сторону, под ним — галочка */
+    var demo = U.h('div', { class: 'start-demo' },
+      U.h('b', { text: 'Galaktika' }),
+      U.h('p', { text: 'Ваша карта заблокирована! Срочно подтвердите личность' }));
+    b.appendChild(U.h('div', { class: 'start-hero', 'aria-hidden': 'true' },
+      U.h('div', { class: 'start-ok', html: NV.icon('check') }), demo));
+    NV.motion.run(demo, [
+      { transform: 'translateX(-86px)' },
+      { transform: 'translateX(-86px)', offset: 0.3 },
+      { transform: 'rotate(1.5deg)' }
+    ], { delay: 300, duration: 700, easing: 'cubic-bezier(.4, 0, .1, 1)' });
 
-    b.appendChild(U.h('p', { class: 'start-lead', text: 'Ситуации из жизни: вам пишут, звонят и присылают ссылки. Вы решаете, как поступить, а после каждого решения видите, где был подвох и какой психологический приём на вас пробовали.' }));
+    b.appendChild(U.h('p', { class: 'start-lead', text: 'Вам пишут, звонят и присылают ссылки. Вы решаете, как поступить, и сразу видите, где был подвох.' }));
 
     /* Кто проходит */
     var aud = st.audience;
@@ -44,12 +37,12 @@
     function refresh() {
       var ok = aud && chosen;
       startBtn.disabled = !ok;
-      startBtn.querySelector('span').textContent = ok ? 'Начать тренировку' : !aud ? 'Выберите, кто проходит' : 'Оцените себя, чтобы начать';
+      startBtn.querySelector('span').textContent = ok ? 'Начать' : !aud ? 'Выберите, кто тренируется' : 'Оцените себя';
     }
     var who = U.h('div', { class: 'who', role: 'radiogroup', 'aria-labelledby': 'whoQ' });
     [
-      { id: 'teen', title: 'Школьник', icon: 'grad', text: 'Игры, соцсети, экзамены, подработка и деньги на карте' },
-      { id: 'adult', title: 'Взрослый', icon: 'briefcase', text: 'Банк, работа, Госпортал, покупки и звонки «родственников»' }
+      { id: 'teen', title: 'Школьник', icon: 'grad', text: 'игры, экзамены, подработка' },
+      { id: 'adult', title: 'Взрослый', icon: 'briefcase', text: 'банк, работа, покупки' }
     ].forEach(function (o) {
       var btn = U.h('button', { class: 'who-b' + (aud === o.id ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': aud === o.id ? 'true' : 'false' },
         U.h('span', { class: 'who-ic', html: NV.icon(o.icon) }),
@@ -60,12 +53,13 @@
         U.$$('.who-b', who).forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
         btn.classList.add('on'); btn.setAttribute('aria-checked', 'true');
         refresh();
+        // самооценка ниже: показать её, если она ещё не видна
+        if (!chosen) scale.parentNode.scrollIntoView({ block: 'end', behavior: U.reducedMotion() ? 'auto' : 'smooth' });
       });
       who.appendChild(btn);
     });
     b.appendChild(U.h('div', { class: 'field' },
-      U.h('p', { class: 'field-label', id: 'whoQ', text: 'Кто проходит тренировку?' }),
-      U.h('p', { class: 'field-help', text: 'Ситуации подберутся под вашу жизнь: школьнику не придётся быть учителем, а взрослому — девятиклассником.' }),
+      U.h('p', { class: 'field-label', id: 'whoQ', text: 'Кто тренируется?' }),
       who));
 
     /* Самооценка */

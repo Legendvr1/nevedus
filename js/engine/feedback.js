@@ -1,15 +1,15 @@
 /*
  * Разбор после каждого выбора: вердикт, объяснение, красные флаги
- * (одновременно обводятся на экране), приёмы социальной инженерии и совет.
+ * (одновременно подсвечиваются на экране), приёмы социальной инженерии и совет.
  */
 (function (NV) {
   'use strict';
   var U = NV.util;
 
   var VERDICT = {
-    safe: { label: 'Верное решение', cls: 'safe', icon: 'shield' },
-    risky: { label: 'Рискованно', cls: 'risk', icon: 'alert' },
-    danger: { label: 'Опасно', cls: 'danger', icon: 'shieldx' }
+    safe: { label: 'Верное решение', word: 'Верно', cls: 'safe', icon: 'check' },
+    risky: { label: 'Рискованно', word: 'Рискованно', cls: 'risk', icon: 'alert' },
+    danger: { label: 'Опасно', word: 'Опасно', cls: 'danger', icon: 'x' }
   };
 
   function findFlagEls(root, id) {
@@ -63,7 +63,7 @@
         var body = U.h('div', { class: 'fb-body' });
 
         body.appendChild(U.h('div', { class: 'fb-verdict' },
-          U.h('span', { class: 'fb-stamp', html: NV.icon(V.icon) + '<span>' + V.label + '</span>' }),
+          U.h('span', { class: 'fb-stamp', text: V.word }),
           fb.score !== undefined ? U.h('span', { class: 'fb-score', text: fb.score }) : null
         ));
         body.appendChild(U.h('h3', { class: 'fb-title', id: titleId, text: U.nbsp(fb.title) }));
@@ -132,8 +132,11 @@
         sheet.appendChild(grip);
         sheet.appendChild(body);
         sheet.appendChild(actions);
+        /* цвет оценки растекается от кнопки, которую нажали */
+        sheet.classList.add('in');
         p.view.appendChild(sheet);
-        p.view.classList.add('fb-open');
+        p.view.classList.add('fb-open', 'fbv-' + V.cls);
+        NV.motion.flood(sheet);
 
         /*
          * Три положения шторки: «кратко» (вердикт и заголовок — пометки на экране
@@ -243,7 +246,6 @@
         }
 
         requestAnimationFrame(function () {
-          sheet.classList.add('in');
           setTimeout(function () {
             NV.marks.reveal(markedEls, sheet.getBoundingClientRect().top);
             sheet.focus({ preventScroll: true });
@@ -255,7 +257,7 @@
           stopListening();
           sheet.classList.remove('in');
           sheet.classList.add('out');
-          p.view.classList.remove('fb-open');
+          p.view.classList.remove('fb-open', 'fbv-' + V.cls);
           NV.marks.clear(p.root);
           setTimeout(function () { sheet.remove(); resolve(); }, U.reducedMotion() ? 0 : 260);
         }

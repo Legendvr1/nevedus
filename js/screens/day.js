@@ -237,17 +237,14 @@
 
   /** Итог дня */
   function summary(r) {
-    var view = NV.ui.page({ back: function () { NV.screens.map(); }, backLabel: 'К списку', cls: 'ending day-end' });
-    var b = view.body;
     var kind = r.caught === r.scams ? (r.calm === r.normals ? 'win' : 'partial') : 'loss';
-    var STAMP = { win: ['День прошёл спокойно', 'shield'], partial: ['Обман не прошёл, но было лишнее беспокойство', 'alert'], loss: ['Одна из ловушек сработала', 'shieldx'] };
-    b.appendChild(U.h('div', { class: 'end-stamp ' + kind, html: NV.icon(STAMP[kind][1]) + '<span>' + STAMP[kind][0] + '</span>' }));
-    b.appendChild(U.h('h1', { class: 'end-title', text: 'Итоги дня' }));
-    b.appendChild(U.h('div', { class: 'end-score' },
-      U.h('span', { class: 'end-score-n ' + NV.ui.scoreCls(r.score), text: String(r.score) }),
-      U.h('span', { class: 'end-score-t' },
-        U.h('b', { text: 'баллов из 100' }),
-        U.h('span', { text: 'за все решения этого дня' }))));
+    var view = NV.ui.page({ back: function () { NV.screens.map(); }, backLabel: 'К списку', cls: 'ending day-end ' + kind });
+    var b = view.body;
+    var STAMP = { win: 'День прошёл спокойно', partial: 'Обман не прошёл, но было лишнее беспокойство', loss: 'Одна из ловушек сработала' };
+    b.appendChild(U.h('h1', { class: 'end-stamp long', text: STAMP[kind] }));
+    b.appendChild(U.h('p', { class: 'end-score' },
+      U.h('span', { class: 'end-score-n', text: String(r.score) }),
+      U.h('span', { class: 'end-score-t', text: U.plural(r.score, 'балл', 'балла', 'баллов') + ' из 100' })));
     b.appendChild(U.h('div', { class: 'day-tally' },
       U.h('p', null, U.h('b', { text: r.caught + ' из ' + r.scams }), ' ' + U.plural(r.scams, 'ловушку', 'ловушки', 'ловушек') + ' вы заметили'),
       U.h('p', null, U.h('b', { text: r.calm + ' из ' + r.normals }), ' обычных сообщений обработали спокойно')));
@@ -266,11 +263,12 @@
       U.h('span', { class: 'rule-label', text: 'Главное правило' }),
       U.h('p', { text: 'Насторожиться стоит, когда в сообщении торопят, пугают или обещают выгоду и при этом просят деньги, код, данные карты или переход по ссылке. Остальное — просто жизнь.' })));
 
-    var actions = U.h('div', { class: 'end-actions' });
+    var actions = U.h('div', { class: 'tv-cta end-actions' }), more = U.h('div', { class: 'end-more' });
     actions.appendChild(NV.ui.button('Ещё один день', 'btn-primary btn-wide', function () { play(); }, 'refresh'));
-    actions.appendChild(NV.ui.button('К списку ситуаций', 'btn-quiet btn-wide', function () { NV.screens.map(); }));
-    b.appendChild(actions);
-    NV.ui.mount(view, 'forward');
+    more.appendChild(NV.ui.button('К списку ситуаций', 'btn-quiet btn-wide', function () { NV.screens.map(); }));
+    b.appendChild(more);
+    view.appendChild(actions);
+    NV.ui.mount(view, 'flood');
     if (kind === 'win') NV.audio.good(); else if (kind === 'loss') NV.audio.bad();
   }
 

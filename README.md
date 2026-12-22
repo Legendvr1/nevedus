@@ -71,7 +71,7 @@ tools/                   проверки: validate.js, smoke-test.js, update-sw
 ## Как добавить ситуацию
 
 1. Скопируйте любой файл из `js/data/scenarios/` и измените данные. Ситуация — это граф шагов: каждый шаг показывает реплики в «приложении» (`chat`, `call` или `browser`) и предлагает варианты; у варианта есть вердикт `v`, оценка `s`, приёмы `tech`, красные флаги `flags`, разбор `title`/`fb`/`tip` и переход `next` (другой шаг или `end:концовка`).
-2. Фрагмент текста, который должна обвести красная ручка, размечается так: `[срочно переведите]{urgent}`. Флаг `urgent` нужно описать в поле `flags` ситуации.
+2. Фрагмент текста, который подсветит разбор, размечается так: `[срочно переведите]{urgent}`. Флаг `urgent` нужно описать в поле `flags` ситуации.
 3. Подключите файл в `index.html` рядом с остальными сценариями.
 4. Запустите проверки (ниже) и обновите список файлов для офлайн-режима: `node tools/update-sw.js`.
 
@@ -95,7 +95,7 @@ node tools/smoke-test.js --shots screenshots
 
 ## Лицензии сторонних материалов
 
-- Шрифты Roboto, Golos Text, Unbounded, Caveat — SIL Open Font License 1.1 (`fonts/OFL-*.txt`).
+- Шрифты Roboto и Geologica — SIL Open Font License 1.1 (`fonts/OFL-*.txt`).
 - Озвучка реплик (`audio/voice/`) синтезирована моделью F5-TTS (код — MIT) с русскими весами Misha24-10/F5-TTS_RUSSIAN (CC BY-NC 4.0, только некоммерческое использование) и вокодером Vocos (MIT). Образцы голосов взяты из набора Google FLEURS (CC BY 4.0), ударения расставлены библиотекой RUAccent. Реплики без записи читает голос браузера.
 - Иконки Lucide — ISC License (`js/vendor/LICENSE-lucide.txt`).
 - Генератор QR-кодов qrcode-generator (Kazuhiko Arase) — MIT License (заголовок `js/vendor/qrcode.js`).

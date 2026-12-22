@@ -36,6 +36,26 @@
       return a.finished.then(function () {}, function () { /* элемент убрали раньше */ });
     },
 
+    /** Где последний раз нажали: отсюда растекается цвет оценки */
+    point: null,
+    from: function (el) {
+      var r = el.getBoundingClientRect();
+      M.point = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    },
+
+    /** Залить элемент его цветом из точки последнего нажатия */
+    flood: function (el) {
+      if (M.off()) return Promise.resolve();
+      var r = el.getBoundingClientRect();
+      var p = M.point || { x: r.left + r.width / 2, y: r.bottom - 60 };
+      var x = p.x - r.left, y = p.y - r.top;
+      var far = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+      return M.run(el, [
+        { clipPath: 'circle(28px at ' + x + 'px ' + y + 'px)' },
+        { clipPath: 'circle(' + Math.ceil(far) + 'px at ' + x + 'px ' + y + 'px)' }
+      ], { duration: 420, easing: 'cubic-bezier(.3, 0, .2, 1)' });
+    },
+
     /** Запуск: приложение раскрывается из своего значка, блоки мягко встают на места */
     launch: function () {
       var screen = document.getElementById('screen');
@@ -57,6 +77,8 @@
       });
     }
   };
+
+  document.addEventListener('pointerdown', function (e) { M.point = { x: e.clientX, y: e.clientY }; }, true);
 
   NV.motion = M;
 })(window.NV = window.NV || {});

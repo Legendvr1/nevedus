@@ -11,15 +11,17 @@
 
   UI.init = function () { stage = document.getElementById('stage'); };
 
-  /** Показать новый экран. dir: 'forward' | 'back' | 'none' */
+  /** Показать новый экран. dir: 'forward' | 'back' | 'none' | 'flood' (цвет оценки заливает экран) */
   UI.mount = function (view, dir) {
     var old = U.$$('.view', stage);
     old.forEach(function (o) {
       if (U.reducedMotion() || dir === 'none') { o.remove(); return; }
+      if (dir === 'flood') { o.classList.add('under'); setTimeout(function () { o.remove(); }, 430); return; }
       o.classList.add('leave');
       setTimeout(function () { o.remove(); }, 230);
     });
-    if (dir !== 'none') {
+    if (dir === 'flood') view.classList.add('flood');
+    else if (dir !== 'none') {
       view.classList.add(dir === 'back' ? 'enter-back' : 'enter');
       // после анимации снять класс: трансформация не должна влиять на вложенные слои
       view.addEventListener('animationend', function (e) {
@@ -27,6 +29,7 @@
       });
     }
     stage.appendChild(view);
+    if (dir === 'flood') NV.motion.flood(view);
     document.getElementById('overlay').innerHTML = '';
     // фокус на заголовок нового экрана — для экранных дикторов и клавиатуры
     setTimeout(function () {
@@ -37,7 +40,7 @@
   };
 
   /**
-   * Каркас экрана тренажёра (лист тетради).
+   * Каркас экрана тренажёра.
    * o = { title, back: fn|null, backLabel, actions: [el], tab: 'train'|'lib'|'res'|null, cls }
    */
   UI.page = function (o) {
