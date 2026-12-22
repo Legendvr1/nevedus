@@ -102,6 +102,9 @@
           page.innerHTML = '';
           await ctx.sleep(450 * ctx.speed());
           page.innerHTML = p.html || '';
+          // суммы, телефоны и номера на странице не рвутся на две строки
+          var texts = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+          while (texts.nextNode()) texts.currentNode.data = U.nbsp(texts.currentNode.data);
           // поля форм — только для вида
           U.$$('input, textarea, select', page).forEach(function (i) { i.setAttribute('readonly', ''); i.setAttribute('tabindex', '-1'); });
           // под коротким сайтом виден его же фон, а не белая полоса

@@ -74,8 +74,8 @@
         U.h('div', { class: 'qr', html: U.qrSvg(url) }),
         U.h('div', { class: 'qr-txt' },
           U.h('p', { text: 'Наведите камеру телефона на код или отправьте ссылку.' }),
-          U.h('p', { class: 'qr-url', text: url }))));
-      share.appendChild(NV.ui.button('Отправить ситуацию близким', 'btn-quiet btn-wide', function () { NV.screens.share(); }, 'share'));
+          U.h('p', { class: 'qr-url', html: U.readUrl(url) }))));
+      share.appendChild(NV.ui.button('Отправить близким', 'btn-quiet btn-wide', function () { NV.screens.share(); }, 'share'));
     } else {
       share.appendChild(U.h('p', { class: 'block-text', text: 'Тренажёр открыт как файл. Опубликуйте его (например, на GitHub Pages) или укажите адрес в js/config.js, и здесь появится QR-код.' }));
     }

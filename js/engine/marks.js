@@ -420,11 +420,14 @@
 
   /* ---------- Пометка за краем экрана ---------- */
 
-  /** Кнопка у края ленты: номера, до которых нужно прокрутить, и стрелка */
+  /** Кнопка у края ленты: номера, до которых нужно прокрутить, и стрелка. Без номеров она ведёт к последней реплике */
   function pointer(L, dir) {
     if (L.go[dir]) return L.go[dir];
     var b = U.h('button', { class: 'mk-go', type: 'button', tabindex: '-1', hidden: true });
-    b.addEventListener('click', function () { if (b._to) NV.feed.reveal(b._to, sheetOf(L)); });
+    b.addEventListener('click', function () {
+      if (b._to) NV.feed.reveal(b._to, sheetOf(L));
+      else if (b._end) NV.feed.toEnd(b._end);
+    });
     L.nums.appendChild(b);
     return (L.go[dir] = b);
   }
@@ -448,22 +451,28 @@
         away[y < (y0 + y1) / 2 ? 'up' : 'down'].push(it);
       });
     }
+    var tail = sheet ? tailOf(L, H, edge) : null;
     ['up', 'down'].forEach(function (dir) {
       var list = away[dir].filter(function (it, i, all) {
         return !met[it.n] && all.findIndex(function (o) { return o.n === it.n; }) === i;
       });
-      if (!list.length && !L.go[dir]) return;
-      var b = pointer(L, dir), key = list.map(function (it) { return it.n; }).join();
-      b.hidden = !list.length;
-      if (!list.length) { b._key = ''; return; }
+      var end = dir === 'down' && !list.length ? tail : null;
+      if (!list.length && !end && !L.go[dir]) return;
+      var b = pointer(L, dir), key = end ? 'end' : list.map(function (it) { return it.n; }).join();
+      b.hidden = !key;
+      if (!key) { b._key = ''; return; }
       if (b._key !== key) {
-        b._key = key; b._still = 0;
+        b._key = key; b._still = 0; b._x = undefined;
+        b.classList.toggle('mk-tail', !!end);
+        b.setAttribute('aria-label', end ? 'К последнему сообщению' : 'Показать на экране: ' + key);
         b.innerHTML = list.map(function (it) { return '<i class="' + (it.dashed ? 'mk-miss' : '') + (it.good ? ' mk-good' : '') + '">' + it.n + '</i>'; }).join('') + NV.icon(dir === 'up' ? 'chevup' : 'chevdown');
       }
-      b._to = list[dir === 'up' ? list.length - 1 : 0].el; // сначала ближайшая
-      var w = b.offsetWidth, h = b.offsetHeight, y = Math.round(dir === 'up' ? area.y0 + 8 : area.y1 - h - 8);
+      b._to = end ? null : list[dir === 'up' ? list.length - 1 : 0].el; // сначала ближайшая
+      b._end = end && end.sc;
+      var at = end || area;
+      var w = b.offsetWidth, h = b.offsetHeight, y = Math.round(dir === 'up' ? at.y0 + 8 : at.y1 - h - 8);
       // место у края, где кнопка закрывает меньше всего текста; пока лента едет, кнопка стоит
-      var pos = Math.round(area.sc.scrollTop) + '/' + y;
+      var pos = Math.round(at.sc.scrollTop) + '/' + y;
       b._still = b._pos === pos ? b._still + 1 : 0;
       b._pos = pos;
       if (b._x === undefined || b._still === 5) {
@@ -471,7 +480,7 @@
         var best = null, sign = dir === 'up' ? 1 : -1;
         [0, 10, 22, 36, 52].forEach(function (dy) {
           [1, 0, 0.5, 0.9, 0.8, 0.7, 0.6, 0.4, 0.3, 0.2, 0.1].forEach(function (k) {
-            var x = area.x0 + 10 + (area.x1 - area.x0 - 20 - w) * k;
+            var x = at.x0 + 10 + (at.x1 - at.x0 - 20 - w) * k;
             var r = { left: x + H.left - 4, right: x + H.left + w + 4, top: y + dy * sign + H.top - 3, bottom: y + dy * sign + H.top + h + 3 };
             var cross = function (sum, q) { return sum + common(r, q); };
             var c = dy + rects.reduce(cross, 0) + 8 * nums.reduce(cross, 0); // чужой номер закрывать нельзя
@@ -482,6 +491,22 @@
       }
       b.style.transform = 'translate(' + b._x + 'px,' + (y + b._dy) + 'px)';
     });
+  }
+
+  /**
+   * Пометки выше, а последние реплики ушли под разбор: к ним, как в мессенджере, ведёт стрелка.
+   * Она появляется, когда лента остановилась, и не мигает, пока её листают.
+   */
+  function tailOf(L, H, edge) {
+    var sc = NV.feed.tail(L.host);
+    var top = sc ? Math.round(sc.scrollTop) : -1;
+    L.still = sc && L.tailTop === top ? L.still + 1 : 0;
+    L.tailTop = top;
+    var b = L.go.down;
+    if (!sc || (L.still < 10 && !(b && !b.hidden && b._end))) return null;
+    var R = sc.getBoundingClientRect(), y0 = R.top + NV.feed.roof(sc), y1 = Math.min(R.bottom, edge);
+    if (y1 - y0 < 90) return null; // разбор развёрнут на весь экран
+    return { sc: sc, x0: R.left - H.left, x1: R.right - H.left, y0: y0 - H.top, y1: y1 - H.top };
   }
 
   function loop() {

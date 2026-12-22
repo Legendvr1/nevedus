@@ -100,10 +100,29 @@
       feeds(root).forEach(settle);
     },
 
-    /** Панель стала выше или ниже: меняется место под ней, а лента остаётся там, где её оставили */
+    /**
+     * Панель стала выше или ниже: меняется место под ней. Лента остаётся там, где её
+     * оставили, а переписка, стоявшая у последней реплики, остаётся у неё.
+     */
     grow: function (root, panel) {
       open = null;
-      feeds(root).forEach(function (sc) { sc._own = true; cover(sc, F.edge(panel)); });
+      feeds(root).forEach(function (sc) {
+        var last = !isPage(sc) && sc.scrollTop > end(sc) - 12;
+        sc._own = true;
+        cover(sc, F.edge(panel));
+        if (last) go(sc, end(sc));
+      });
+    },
+
+    /** Поиск признаков: страница — с начала, переписка — с последних сообщений. Дальше человек листает сам */
+    search: function (root, panel) {
+      F.grow(root, panel);
+      feeds(root).forEach(function (sc) { go(sc, isPage(sc) ? 0 : end(sc)); });
+    },
+
+    /** Переписка или субтитры, у которых панель закрыла последние реплики */
+    tail: function (root) {
+      return feeds(root).filter(function (sc) { return !isPage(sc) && end(sc) - sc.scrollTop > 24; })[0] || null;
     },
 
     /** Панель закрылась */
@@ -160,16 +179,39 @@
     }
   };
 
-  /** Важный блок страницы, срезанный краем панели, поднимается над ней целиком */
+  /** Строки текста на странице */
+  function lines(sc) {
+    var out = [];
+    var range = document.createRange();
+    var texts = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      if (!texts.currentNode.data.trim()) continue;
+      range.selectNodeContents(texts.currentNode);
+      Array.prototype.push.apply(out, Array.prototype.slice.call(range.getClientRects()));
+    }
+    return out;
+  }
+
+  /**
+   * Важный блок страницы, срезанный краем панели, поднимается над ней целиком.
+   * Сверху при этом ничего не срезается: строка либо видна, либо уходит вся.
+   */
   function lift(sc, y) {
     var R = sc.getBoundingClientRect();
     var top = R.top + roofOf(sc, R);
-    var dy = U.$$('[data-flag], [data-hunt]', sc).reduce(function (d, el) {
-      var b = el.getBoundingClientRect();
+    var spots = U.$$('[data-flag], [data-hunt]', sc).map(function (el) { return el.getBoundingClientRect(); });
+    var dy = spots.reduce(function (d, b) {
       var need = b.bottom + 14 - y;
       return b.top < y - 24 && need > 0 && b.top - need > top + 8 ? Math.max(d, need) : d;
     }, 0);
-    if (dy) go(sc, Math.round(sc.scrollTop + dy));
+    if (!dy) return;
+    var rows = lines(sc);
+    for (var i = 0; i < 4; i++) {
+      dy = rows.reduce(function (d, r) { return r.top - dy < top && r.bottom - dy > top ? Math.max(d, r.bottom - top + 4) : d; }, dy);
+    }
+    // другой важный блок ушёл бы за край: страница остаётся на месте
+    var lost = spots.some(function (b) { return b.top >= top && b.bottom <= y && b.top - dy < top; });
+    if (!lost) go(sc, Math.round(sc.scrollTop + dy));
   }
 
   /** Освободить место под открытой панелью и показать нужное над ней */

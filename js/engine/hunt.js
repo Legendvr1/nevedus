@@ -39,7 +39,7 @@
         p.host.appendChild(panel);
         requestAnimationFrame(function () {
           panel.classList.add('in');
-          NV.feed.under(p.host, panel);
+          NV.feed.search(p.host, panel);
         });
 
         var meter = U.$('.hunt-meter-bar', panel);

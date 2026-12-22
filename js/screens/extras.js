@@ -167,7 +167,7 @@
     function draw() {
       var u = link();
       qr.innerHTML = U.qrSvg(u);
-      urlEl.textContent = u;
+      urlEl.innerHTML = U.readUrl(u);
     }
     [['adult', 'Взрослому'], ['teen', 'Школьнику']].forEach(function (x) {
       var btn = U.h('button', { class: 'seg-b' + (x[0] === forAud ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': x[0] === forAud ? 'true' : 'false', text: x[1] });

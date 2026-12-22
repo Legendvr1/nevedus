@@ -39,6 +39,22 @@
 }
 .tv-body { padding: var(--edge) var(--edge) 20px; }
 
+/* Под часами и полоской жестов строки не проезжают: они растворяются в цвете страницы.
+   Там, где сверху шапка, а внизу кнопки или разделы, это место уже занято ими. */
+.view.paper:not(:has(> .tv-head))::before,
+.view.paper:not(:has(> .tv-cta, > .tabbar))::after {
+  content: ''; position: absolute; z-index: 1; left: 0; right: 0; pointer-events: none;
+}
+.view.paper:not(:has(> .tv-head))::before {
+  top: 0; height: calc(var(--top-safe) * 1.25);
+  background: linear-gradient(var(--paper) 78%, transparent);
+}
+.view.paper:not(:has(> .tv-cta, > .tabbar))::after {
+  bottom: 0; height: calc(var(--bottom-safe) * 1.7);
+  background: linear-gradient(transparent, var(--paper) 45%);
+}
+.view.paper:not(:has(> .tv-cta, > .tabbar)) .tv-body { padding-bottom: calc(var(--bottom-safe) + 20px); }
+
 .tv-cta {
   position: relative; z-index: 2;
   padding: 10px var(--edge);
@@ -594,7 +610,7 @@ h2 + .block-text { margin-top: 0; }
 .qr { width: 124px; flex: none; background: #fff; padding: 6px; border-radius: 12px; box-shadow: 0 0 0 1px var(--rule); }
 .qr svg { width: 100%; height: auto; }
 .qr-txt p { margin: 0 0 6px; font-size: 0.875rem; color: var(--ink-2); }
-.qr-txt .qr-url { font-size: 0.75rem; color: var(--ink-3); word-break: break-all; }
+.qr-txt .qr-url { font-size: 0.75rem; font-size: min(0.75rem, 3.4cqw); color: var(--ink-3); overflow-wrap: anywhere; }
 .qr-box + .btn { margin-top: 12px; }
 
 .more .block .btn + .btn { margin-top: 10px; }

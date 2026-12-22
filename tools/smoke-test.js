@@ -10,7 +10,8 @@
  *  - нет ошибок JavaScript и сообщений об ошибках в консоли;
  *  - каждая ситуация доходит до концовки, а разбор появляется после каждого выбора;
  *  - элементы не вылезают за ширину экрана телефона;
- *  - последнее сообщение видно над панелью выбора и над разбором;
+ *  - последнее сообщение видно над панелью выбора и над разбором, а если пометки
+ *    стоят выше и места не хватило — к нему ведёт стрелка;
  *  - имя и номер в звонке не сдвигаются и не меняют размер;
  *  - номера пометок не закрывают текст;
  *  - каждый номер из разбора виден на экране или ждёт у его края со стрелкой;
@@ -103,7 +104,7 @@ async function checkFeed(page, where) {
       const last = [...feed.querySelectorAll('.bubble, .call-line')].pop();
       const edge = Math.min(feed.getBoundingClientRect().bottom, panel ? panel.getBoundingClientRect().top : Infinity);
       const hid = last ? last.getBoundingClientRect().bottom - edge : 0;
-      if (hid > 2) out.push('последнее сообщение скрыто на ' + Math.round(hid) + ' px');
+      if (hid > 2 && !document.querySelector('.mk-tail:not([hidden])')) out.push('последнее сообщение скрыто на ' + Math.round(hid) + ' px');
     }
     document.querySelectorAll('.mk-num').forEach((n) => {
       const a = n.getBoundingClientRect();

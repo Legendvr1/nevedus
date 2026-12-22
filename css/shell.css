@@ -194,10 +194,14 @@ p, li, .opt-t { text-wrap: pretty; }
 
 .nav-pill {
   position: absolute; z-index: 70; bottom: 7px; left: 50%; margin-left: -54px;
-  width: 108px; height: 4px; border-radius: 2px; background: var(--pill-color, rgba(31, 31, 31, .55));
+  width: 108px; height: 4px; border-radius: 2px; background: rgba(31, 31, 31, .55);
   pointer-events: none;
+  transition: background-color .2s;
 }
-.screen[data-sb="light"] .nav-pill, .screen[data-sb="lock"] .nav-pill { --pill-color: rgba(255, 255, 255, .7); }
+/* полоска светлая только там, где внизу экрана темно: блокировка и звонок без шторки разбора */
+.screen[data-sb="lock"] .nav-pill,
+.screen:where(:has(.app.call:not(.app-hidden))) .nav-pill { background: rgba(255, 255, 255, .7); }
+.screen:has(.fb-sheet.in:not(.out)) .nav-pill { background: rgba(31, 31, 31, .55); }
 
 /* ---------- Запуск ----------
    На мгновение виден рабочий стол со значком, из которого раскрывается приложение. */
