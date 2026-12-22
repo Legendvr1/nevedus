@@ -128,6 +128,18 @@
     return { v: o.v, title: o.title, text: o.fb, tip: o.tip, flags: o.flags || [], tech: o.tech || [] };
   }
 
+  /** Звонит, пока не ответят: отклонили — собеседник перезванивает */
+  async function ringUntilAnswer(run, app, again) {
+    while (await app.ring(again) !== 'accept') {
+      run.check();
+      app.missed();
+      await run.sleep(1100);
+      again = true;
+    }
+    run.check();
+    app.answer();
+  }
+
   /** Проиграть один шаг. Возвращает id следующего шага или 'end:…' */
   async function playStep(run, stepId) {
     var sc = run.sc;
@@ -137,32 +149,26 @@
     var banners = [];
 
     /* входящий звонок */
-    if (run.ringFirst && !step.ring && app.ring) {
-      run.ringFirst = false;
-      await app.ring(false, false);
+    var dec = step.ring && step.ring.decline;
+    if (dec) {
+      var t0 = Date.now();
+      var res = await app.ring(false);
       run.check();
-      app.answer();
-    }
-    run.ringFirst = false;
-    if (step.ring) {
-      var canDecline = step.ring.decline !== undefined;
-      var again = false;
-      for (;;) {
-        var t0 = Date.now();
-        var res = await app.ring(canDecline, again);
-        run.check();
-        if (res === 'accept') { app.answer(); break; }
-        var dec = step.ring.decline;
+      if (res === 'accept') {
+        app.answer();
+      } else {
         record(run, step, stepId + ':ring', dec, { ms: Date.now() - t0, timer: false });
         app.missed();
         await NV.feedback.show({ view: run.view, root: run.appsEl, scn: sc, fb: fbOf(dec) });
         run.check();
         if (dec.next) return dec.next;
         await run.sleep(900);
-        canDecline = false;
-        again = true;
+        await ringUntilAnswer(run, app, true);
       }
+    } else if (step.ring || (run.ringFirst && app.ring)) {
+      await ringUntilAnswer(run, app, false);
     }
+    run.ringFirst = false;
 
     /* страница в браузере */
     if (step.page) { await app.load(step.page); run.check(); }
@@ -197,10 +203,9 @@
       var H = step.hunt.result || {};
       await NV.feedback.show({
         view: run.view, root: run.appsEl, scn: sc,
-        list: hr.list, markedEls: hr.markedEls,
+        list: hr.list, markedEls: hr.markedEls, good: step.hunt.good,
         fb: {
           v: v,
-          score: hr.found + ' из ' + hr.total,
           title: ratio === 1 ? (H.all || 'Вы нашли все признаки') : 'Вы нашли ' + hr.found + ' ' + U.plural(hr.found, 'признак', 'признака', 'признаков') + ' из ' + hr.total,
           text: H.text, tip: H.tip, tech: step.hunt.tech
         }
@@ -232,6 +237,7 @@
       if (o.say) { await app.say(o.say); run.check(); }
       /* ответ собеседника сразу после выбора (до разбора) */
       if (o.after) {
+        NV.feed.free(run.appsEl); // разговор продолжается — лента снова на всю высоту
         for (var j = 0; j < o.after.length; j++) { await app.add(o.after[j]); run.check(); }
       }
       if (o.hangup && app.end) { await app.end(); run.check(); }

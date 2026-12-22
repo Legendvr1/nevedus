@@ -60,6 +60,12 @@
         if (p.urlHunt) wrap.setAttribute('data-hunt', p.urlHunt);
         wrap.setAttribute('aria-label', 'Адрес страницы: ' + u.host + u.path);
         addr.appendChild(wrap);
+        /* Длинный адрес, как в Chrome, сдвигается: главная часть — имя сайта — видна всегда */
+        var reg = hostEl.querySelector('.br-reg');
+        var hidden = reg.offsetLeft + reg.offsetWidth - hostEl.clientWidth;
+        hostEl.classList.toggle('cut-start', hidden > 0);
+        if (hidden > 0) hostEl.scrollLeft = hidden + (u.path ? 18 : 2);
+        hostEl.classList.toggle('cut-end', hostEl.scrollWidth - hostEl.scrollLeft > hostEl.clientWidth + 1);
       }
 
       function stopCountdowns() { countdowns.forEach(clearInterval); countdowns = []; }
@@ -98,6 +104,8 @@
           page.innerHTML = p.html || '';
           // поля форм — только для вида
           U.$$('input, textarea, select', page).forEach(function (i) { i.setAttribute('readonly', ''); i.setAttribute('tabindex', '-1'); });
+          // под коротким сайтом виден его же фон, а не белая полоса
+          scroller.style.backgroundColor = page.firstElementChild ? window.getComputedStyle(page.firstElementChild).backgroundColor : '';
           scroller.scrollTop = 0;
           startCountdowns();
         },

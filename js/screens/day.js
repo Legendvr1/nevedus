@@ -51,13 +51,15 @@
     b.appendChild(U.h('p', { class: 'brief-n' },
       U.h('span', { class: 'brief-ch', html: NV.icon('cloudsun') + '<span>Свободный режим</span>' })));
     b.appendChild(U.h('h1', { class: 'brief-title', text: 'Обычный день' }));
-    b.appendChild(U.h('div', { class: 'brief-role' },
+    b.appendChild(U.h('div', { class: 'sheet brief-role' },
       U.h('h2', { text: 'Что будет' }),
-      U.h('p', { text: 'С утра до вечера на телефон будут приходить сообщения и звонки. Большинство из них обычные: от родных, из школы, от банка. Среди них спрятаны ловушки.' })));
-    b.appendChild(U.h('p', { class: 'brief-ctx', text: 'Отвечайте так, как ответили бы в жизни. Баллы снимаются и за пропущенный обман, и за лишнюю панику из-за нормального сообщения.' }));
-    b.appendChild(U.h('p', { class: 'brief-level', html: NV.icon('timer') + '<span>Сложность: ' + lv.name.toLowerCase() + '. Ловушек за день: ' + lv.dayScams + '. Каждый день собирается заново.</span>' }));
-    if (st.day && st.day.best) b.appendChild(U.h('p', { class: 'brief-prev' }, 'Лучший результат: ',
-      U.h('span', { class: 'score-chip ' + NV.ui.scoreCls(st.day.best.score), text: String(st.day.best.score) })));
+      U.h('p', { text: 'С утра до вечера на телефон будут приходить сообщения и звонки. Большинство из них обычные: от родных, из школы, от банка. Среди них спрятаны ловушки.' }),
+      U.h('h2', { text: 'За что снимаются баллы' }),
+      U.h('p', { text: 'За пропущенный обман и за лишнюю панику из-за нормального сообщения.' }),
+      U.h('p', { class: 'brief-level', html: NV.icon('timer') + '<span><b>Сложность: ' + lv.name.toLowerCase() + '</b>Ловушек за день: ' + lv.dayScams + '. Каждый день собирается заново</span>' }),
+      st.day && st.day.best ? U.h('p', { class: 'brief-prev' }, 'Лучший результат: ',
+        U.h('span', { class: 'score-chip ' + NV.ui.scoreCls(st.day.best.score), text: String(st.day.best.score) })) : null));
+    b.appendChild(U.h('p', { class: 'hand-note', text: 'Отвечайте так, как ответили бы в жизни' }));
     var go = NV.ui.button(st.day && st.day.plays ? 'Начать новый день' : 'Начать день', 'btn-primary btn-wide', function () { NV.audio.unlock(); play(); });
     view.insertBefore(U.h('div', { class: 'tv-cta' }, go), null);
     NV.ui.mount(view, 'forward');
@@ -108,6 +110,7 @@
         await run.sleep((i ? 900 : 1300) * run.speed());
         NV.phone.setClock(clockOf(it.min));
         ls.time.textContent = NV.phone.now();
+        ls.age(Math.floor((it.min - items[0].min) / 60));
         var out = it.call ? await playCall(run, it, ls) : await playChat(run, it, ls);
         run.check();
         res.push(out);
@@ -142,9 +145,14 @@
     summary(result);
   }
 
+  /** Зря испугались обычного сообщения — это не опасность, а лишняя тревога */
+  var ALARM = 'Лишняя тревога';
+  function verdictOf(o) { return o.alarm ? 'risky' : NV.scoring.verdictFor(o.s); }
+
   function fbFor(it, o) {
     return {
-      v: NV.scoring.verdictFor(o.s),
+      v: verdictOf(o),
+      stamp: o.alarm ? ALARM : '',
       title: verdictTitle(it, o),
       text: o.fb,
       flags: it.scam ? Object.keys(it.flags || {}) : [],
@@ -153,7 +161,7 @@
   }
 
   function outcome(it, o) {
-    return { id: it.id, scam: it.scam, from: it.from, text: o.text || o.t, s: o.s, v: NV.scoring.verdictFor(o.s), alarm: !!o.alarm };
+    return { id: it.id, scam: it.scam, from: it.from, text: o.text || o.t, s: o.s, v: verdictOf(o), alarm: !!o.alarm };
   }
 
   /** Сообщение: уведомление на экране блокировки → переписка → выбор */
@@ -191,13 +199,13 @@
   /** Звонок: входящий вызов → разговор → выбор */
   async function playCall(run, it, ls) {
     var c = it.call;
-    var cfg = { type: 'call', name: c.name, number: c.number, label: c.label, voice: c.voice, speaker: 'Звонящий', numberFlag: c.flag, icon: 'user' };
+    var cfg = { type: 'call', name: c.name, number: c.number, label: c.label, voice: c.voice, speaker: 'Звонящий', nameFlag: c.flag, icon: 'user' };
     ls.el.hidden = true;
     var app = NV.apps.call.mount(run.appsEl, cfg, run);
     run.apps[it.id] = app;
     app.el.classList.add('app-enter');
     NV.phone.setStatusBar(app.sb);
-    var r = await app.ring(true, false);
+    var r = await app.ring(false);
     run.check();
     var o;
     if (r !== 'accept') {
@@ -240,17 +248,18 @@
     var view = NV.ui.page({ back: function () { NV.screens.map(); }, backLabel: 'К списку', cls: 'ending day-end' });
     var b = view.body;
     var kind = r.caught === r.scams ? (r.calm === r.normals ? 'win' : 'partial') : 'loss';
-    var STAMP = { win: ['День прошёл спокойно', 'shield'], partial: ['Обман не прошёл, но было лишнее беспокойство', 'alert'], loss: ['Одна из ловушек сработала', 'shieldx'] };
-    b.appendChild(U.h('div', { class: 'end-stamp ' + kind, html: NV.icon(STAMP[kind][1]) + '<span>' + STAMP[kind][0] + '</span>' }));
-    b.appendChild(U.h('h1', { class: 'end-title', text: 'Итоги дня' }));
-    b.appendChild(U.h('div', { class: 'end-score' },
-      U.h('span', { class: 'end-score-n ' + NV.ui.scoreCls(r.score), text: String(r.score) }),
-      U.h('span', { class: 'end-score-t' },
-        U.h('b', { text: 'баллов из 100' }),
-        U.h('span', { text: 'за все решения этого дня' }))));
-    b.appendChild(U.h('div', { class: 'day-tally' },
-      U.h('p', null, U.h('b', { text: r.caught + ' из ' + r.scams }), ' ' + U.plural(r.scams, 'ловушку', 'ловушки', 'ловушек') + ' вы заметили'),
-      U.h('p', null, U.h('b', { text: r.calm + ' из ' + r.normals }), ' обычных сообщений обработали спокойно')));
+    var STAMP = { win: ['День прошёл спокойно', 'shield'], partial: ['Обман не прошёл, но было лишнее беспокойство', 'alert'], loss: [r.scams - r.caught > 1 ? 'Ловушки сработали' : 'Одна из ловушек сработала', 'shieldx'] };
+    b.appendChild(U.h('div', { class: 'sheet end-head' },
+      U.h('div', { class: 'end-stamp ' + kind, html: NV.icon(STAMP[kind][1]) + '<span>' + STAMP[kind][0] + '</span>' }),
+      U.h('h1', { class: 'end-title', text: 'Итоги дня' }),
+      U.h('div', { class: 'end-score' },
+        U.h('span', { class: 'end-score-n ' + NV.ui.scoreCls(r.score), text: String(r.score) }),
+        U.h('span', { class: 'end-score-t' },
+          U.h('b', { text: U.plural(r.score, 'балл', 'балла', 'баллов') + ' из 100' }),
+          U.h('span', { text: 'за все решения этого дня' }))),
+      U.h('div', { class: 'day-tally' },
+        U.h('p', null, U.h('b', { text: r.caught + ' из ' + r.scams }), ' ' + U.plural(r.scams, 'ловушки', 'ловушек', 'ловушек') + ' вы заметили'),
+        U.h('p', null, U.h('b', { text: r.calm + ' из ' + r.normals }), ' обычных сообщений обработали спокойно'))));
 
     var ul = U.h('ul', { class: 'end-decisions' });
     r.items.forEach(function (d, i) {
@@ -259,7 +268,7 @@
         U.h('span', { class: 'end-dot', style: '--i:' + Math.min(i, 8), html: NV.icon(V.icon) }),
         U.h('span', null,
           U.h('span', { class: 'end-d-text', text: d.from + ': ' + d.text }),
-          U.h('small', { text: (d.scam ? 'Ловушка' : 'Обычное') + '. ' + (d.alarm ? 'Лишняя тревога' : V.label) }))));
+          U.h('small', { text: (d.scam ? 'Ловушка' : 'Обычное') + '. ' + (d.alarm ? ALARM : V.label) }))));
     });
     b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Как прошёл день' }), ul));
     b.appendChild(U.h('div', { class: 'rule' },

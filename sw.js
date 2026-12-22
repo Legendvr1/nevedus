@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var VERSION = 'nevedus-2.2.0';
+var VERSION = 'nevedus-2.3.0';
 var ASSETS = [
   './',
   'index.html',
@@ -18,6 +18,7 @@ var ASSETS = [
   'css/apps.css',
   'css/fakepages.css',
   'css/feedback.css',
+  'css/compact.css',
   'css/print.css',
   'js/config.js',
   'js/core/icons.js',
@@ -55,6 +56,7 @@ var ASSETS = [
   'js/apps/call.js',
   'js/apps/browser.js',
   'js/engine/content.js',
+  'js/engine/feed.js',
   'js/engine/marks.js',
   'js/engine/dock.js',
   'js/engine/feedback.js',
@@ -98,6 +100,7 @@ var ASSETS = [
   'img/icon-192.png',
   'img/icon-512.png',
   'img/icon-maskable-512.png',
+  'img/wall.svg',
   'audio/voice/03456145.mp3',
   'audio/voice/04e5738c.mp3',
   'audio/voice/05d5d47b.mp3',

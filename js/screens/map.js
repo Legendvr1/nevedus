@@ -32,10 +32,10 @@
 
     /* прогресс */
     var pct = Math.round(100 * doneCount / total);
-    b.appendChild(U.h('div', { class: 'map-progress' },
+    b.appendChild(U.h('div', { class: 'sheet map-progress' },
       U.h('div', { class: 'map-progress-t' },
         U.h('b', { text: doneCount === total ? 'Тренировка пройдена' : 'Пройдено ' + doneCount + ' из ' + total }),
-        U.h('span', { text: 'Ситуации для варианта «' + A.short + '», сложность: ' + NV.data.level().name.toLowerCase() })),
+        U.h('span', { text: 'Вариант «' + A.short + '», сложность: ' + NV.data.level().name.toLowerCase() })),
       U.h('div', { class: 'bar' }, U.h('span', { style: { width: pct + '%' } }))));
 
     /* работа над ошибками */

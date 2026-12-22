@@ -36,10 +36,12 @@
       if (c.flag) who.setAttribute('data-flag', c.flag);
       if (c.hunt) who.setAttribute('data-hunt', c.hunt);
 
+      /* позвонить можно человеку или на номер, но не буквенному отправителю СМС и не боту */
+      var callable = theme === 'sms' ? /^[+\d(]/.test(c.name || '') : theme !== 'market' && c.sub !== 'бот';
       var header = U.h('header', { class: 'chat-head' },
         U.h('span', { class: 'chat-back', html: NV.icon('arrowleft') }),
         who,
-        U.h('span', { class: 'chat-tools', html: (theme === 'market' ? '' : NV.icon('phone')) + NV.icon('more') })
+        U.h('span', { class: 'chat-tools', html: (callable ? NV.icon('phone') : '') + NV.icon('more') })
       );
       root.appendChild(header);
 
@@ -95,11 +97,7 @@
 
       var typingEl = null;
 
-      function scrollDown(smooth) {
-        var top = scroller.scrollHeight;
-        if (smooth && !U.reducedMotion()) scroller.scrollTo({ top: top, behavior: 'smooth' });
-        else scroller.scrollTop = top;
-      }
+      function scrollDown(smooth) { NV.feed.toEnd(scroller, !smooth); }
 
       function stamp(item) { return item.time || clock; }
 
@@ -201,6 +199,7 @@
 
       (cfg.history || []).forEach(function (it) { feed.appendChild(render(it)); });
       scrollDown(false);
+      NV.feed.follow(scroller);
 
       var api = {
         el: root,

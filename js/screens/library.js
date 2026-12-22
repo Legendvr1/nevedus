@@ -40,7 +40,7 @@
       panel.innerHTML = '';
       if (tabState === 'tech') {
         var seen = NV.store.get().seenTech;
-        panel.appendChild(U.h('p', { class: 'block-sub', text: 'Встречено в тренировке: ' + seen.length + ' из ' + NV.data.techniques.length + '. Остальные откроются в ситуациях, но прочитать их можно уже сейчас.' }));
+        panel.appendChild(U.h('p', { class: 'lib-met', text: 'Встретились в тренировке: ' + seen.length + ' из ' + NV.data.techniques.length }));
         NV.data.techniques.forEach(function (t) {
           var met = seen.indexOf(t.id) !== -1;
           var det = U.h('details', { class: 'tech' + (met ? ' met' : '') },
@@ -64,12 +64,12 @@
             U.h('span', { class: 'flag-ic', html: NV.icon('flag') }),
             U.h('span', null, U.h('b', { text: f.t }), U.h('p', { text: f.d }))));
         });
-        panel.appendChild(ul);
+        panel.appendChild(U.h('div', { class: 'sheet' }, ul));
       } else {
-        panel.appendChild(U.h('p', { class: 'block-sub', text: 'Действуйте по порядку и как можно быстрее: от этого зависит, удастся ли остановить перевод.' }));
         var ol = U.h('ol', { class: 'steps big' });
         NV.data.ifScammed.forEach(function (s) { ol.appendChild(U.h('li', null, U.h('b', { text: s.t }), U.h('p', { text: s.d }))); });
-        panel.appendChild(ol);
+        panel.appendChild(U.h('div', { class: 'sheet' },
+          U.h('p', { class: 'block-sub', text: 'Действуйте по порядку и как можно быстрее: от этого зависит, удастся ли остановить перевод.' }), ol));
       }
     }
     render();

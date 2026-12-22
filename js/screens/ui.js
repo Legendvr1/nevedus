@@ -37,7 +37,7 @@
   };
 
   /**
-   * Каркас экрана тренажёра (лист тетради).
+   * Каркас экрана тренажёра: шапка, прокручиваемая часть на обоях, разделы внизу.
    * o = { title, back: fn|null, backLabel, actions: [el], tab: 'train'|'lib'|'res'|null, cls }
    */
   UI.page = function (o) {
@@ -85,14 +85,14 @@
   };
 
   UI.button = function (text, cls, fn, icon) {
-    var b = U.h('button', { class: 'btn ' + (cls || 'btn-primary'), type: 'button', html: (icon ? NV.icon(icon) : '') + '<span>' + U.esc(text) + '</span>' });
+    var b = U.h('button', { class: 'btn ' + (cls || 'btn-primary'), type: 'button', html: (icon ? NV.icon(icon) : '') + '<span>' + U.esc(U.nbsp(text)) + '</span>' });
     if (fn) b.addEventListener('click', fn);
     return b;
   };
 
   UI.toast = function (text, icon, ms) {
     var host = document.getElementById('toasts');
-    var t = U.h('div', { class: 'toast', html: (icon ? NV.icon(icon) : '') + '<span>' + U.esc(text) + '</span>' });
+    var t = U.h('div', { class: 'toast', html: (icon ? NV.icon(icon) : '') + '<span>' + U.esc(U.nbsp(text)) + '</span>' });
     host.appendChild(t);
     while (host.children.length > 2) host.firstChild.remove();
     setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 220); }, ms || 2400);

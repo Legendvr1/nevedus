@@ -6,7 +6,12 @@
   'use strict';
   var U = NV.util;
 
+  /** Карточка: сверху обстановка, под ней само сообщение, ссылка или звонок */
   function cardContent(c) {
+    return [U.h('p', { class: 'bz-ctx', text: c.ctx }), message(c)];
+  }
+
+  function message(c) {
     var kindName = { sms: 'СМС', push: 'Уведомление', call: 'Звонок', url: 'Ссылка', msg: 'Сообщение' }[c.kind] || 'Сообщение';
     var icon = { sms: 'sms', push: 'bank', call: 'phone', url: 'globe', msg: 'message' }[c.kind] || 'message';
     var body;
@@ -16,10 +21,10 @@
         U.h('span', { class: 'bz-url-lock', html: NV.icon('lock') }),
         U.h('span', null, U.h('span', { class: 'br-sub', text: u.scheme + '://' + u.sub }), U.h('b', { text: u.reg }), U.h('span', { class: 'br-path', text: u.path })));
     } else {
-      body = U.h('p', { class: 'bz-text', text: c.text });
+      body = U.h('p', { class: 'bz-text', html: U.rich(c.text) });
     }
     return U.h('div', { class: 'bz-content bz-k-' + c.kind },
-      U.h('div', { class: 'bz-from', html: NV.icon(icon) + '<span><small>' + kindName + '</small>' + U.esc(c.from) + '</span>' }),
+      U.h('div', { class: 'bz-from', html: NV.icon(icon) + '<span><small>' + kindName + '</small>' + U.nbsp(U.esc(c.from)) + '</span>' }),
       body);
   }
 
@@ -31,26 +36,32 @@
     var counter = U.h('span', { class: 'bz-count' });
     var view = NV.ui.page({ back: function () { NV.screens.map(); }, backLabel: 'К списку', title: 'Блиц', actions: [counter], cls: 'blitz' });
     var b = view.body;
+    var bar = U.h('div', { class: 'tv-cta' }); // кнопки всегда на одном месте
+    view.appendChild(bar);
+
+    function clear() {
+      b.innerHTML = ''; bar.innerHTML = '';
+      view.scroll.scrollTop = 0;
+    }
 
     /* вступление */
     function intro() {
-      b.innerHTML = '';
+      clear();
       counter.textContent = '';
-      b.appendChild(U.h('p', { class: 'bz-lead', text: 'Двенадцать сообщений, ссылок и звонков. Для каждого решите: безопасно это или мошенники. Над каждой карточкой — обстановка, она важна.' }));
-      b.appendChild(U.h('ul', { class: 'bz-how' },
-        U.h('li', { html: NV.icon('chev') + '<span>Смахните карточку вправо или нажмите «Мошенники»</span>' }),
-        U.h('li', { html: NV.icon('back') + '<span>Влево или «Безопасно», если подвоха нет</span>' })));
-      var go = NV.ui.button('Начать блиц', 'btn-primary btn-wide', function () { t0 = Date.now(); show(); });
-      b.appendChild(go);
+      b.appendChild(U.h('div', { class: 'sheet' },
+        U.h('p', { class: 'bz-lead', text: 'Двенадцать сообщений, ссылок и звонков. Для каждого решите: безопасно это или мошенники. Сверху на карточке написано, что происходит, — это важно.' }),
+        U.h('ul', { class: 'bz-how' },
+          U.h('li', { html: NV.icon('back') + '<span>Подвоха нет — смахните карточку влево или нажмите «Безопасно»</span>' }),
+          U.h('li', { html: NV.icon('chev') + '<span>Это обман — вправо или «Мошенники»</span>' }))));
+      bar.appendChild(NV.ui.button('Начать блиц', 'btn-primary btn-wide', function () { t0 = Date.now(); show(); }));
     }
 
     function show() {
-      b.innerHTML = '';
+      clear();
       var c = cards[i];
       counter.textContent = (i + 1) + ' / ' + cards.length;
       tCard = Date.now();
 
-      var ctx = U.h('p', { class: 'bz-ctx', text: c.ctx });
       var card = U.h('div', { class: 'bz-card', tabindex: '0', 'aria-label': 'Карточка ' + (i + 1) + ' из ' + cards.length }, cardContent(c));
       var stampSafe = U.h('span', { class: 'bz-stamp safe', text: 'Безопасно', 'aria-hidden': 'true' });
       var stampScam = U.h('span', { class: 'bz-stamp scam', text: 'Мошенники', 'aria-hidden': 'true' });
@@ -61,9 +72,8 @@
       var btns = U.h('div', { class: 'bz-btns' }, safeBtn, scamBtn);
       var deck = U.h('div', { class: 'bz-deck' }, card);
 
-      b.appendChild(ctx);
       b.appendChild(deck);
-      b.appendChild(btns);
+      bar.appendChild(btns);
       setTimeout(function () { card.focus({ preventScroll: true }); }, 50);
 
       var decided = false;
@@ -109,12 +119,12 @@
     }
 
     function reveal(c, ok) {
-      b.innerHTML = '';
+      if (!view.isConnected) return;
+      clear();
       var res = U.h('div', { class: 'bz-result ' + (ok ? 'ok' : 'no') },
         U.h('div', { class: 'bz-result-head', html: NV.icon(ok ? 'check' : 'x') + '<span>' + (ok ? 'Верно' : 'Неверно') + '</span>' }),
         U.h('p', { class: 'bz-answer', text: c.scam ? 'Это мошенники.' : 'Это безопасно.' }),
-        U.h('p', { class: 'bz-why', text: c.why }));
-      b.appendChild(U.h('p', { class: 'bz-ctx', text: c.ctx }));
+        U.h('p', { class: 'bz-why', html: U.rich(c.why) }));
       b.appendChild(U.h('div', { class: 'bz-card static' }, cardContent(c)));
       b.appendChild(res);
       var last = i === cards.length - 1;
@@ -122,16 +132,16 @@
         i++;
         if (i < cards.length) show(); else finish();
       });
-      b.appendChild(nxt);
+      bar.appendChild(nxt);
       setTimeout(function () { nxt.focus({ preventScroll: true }); }, 50);
     }
 
     function finish() {
       var correct = answers.filter(function (a) { return a.ok; }).length;
       NV.store.recordBlitz({ correct: correct, total: cards.length, answers: answers, ms: Date.now() - t0, at: Date.now() });
-      b.innerHTML = '';
+      clear();
       counter.textContent = '';
-      b.appendChild(U.h('div', { class: 'bz-final' },
+      b.appendChild(U.h('div', { class: 'sheet bz-final' },
         U.h('span', { class: 'bz-final-n', text: correct + ' из ' + cards.length }),
         U.h('span', { class: 'bz-final-t', text: correct >= 10 ? 'Зоркий глаз: детали вас не обманут' : correct >= 7 ? 'Хорошо, но пара уловок проскочила' : 'Детали ускользают, а мошенники на это рассчитывают' })));
       var wrong = answers.filter(function (a) { return !a.ok; });
@@ -142,15 +152,14 @@
           ul.appendChild(U.h('li', { class: c.scam ? 'is-scam' : 'is-safe' },
             U.h('b', { text: c.from }),
             U.h('small', { text: c.scam ? 'Это были мошенники, а вы ответили «безопасно»' : 'Это было безопасно, а вы ответили «мошенники»' }),
-            U.h('span', { text: c.why })));
+            U.h('span', { html: U.rich(c.why) })));
         });
         b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Где была ошибка' }), ul));
       }
       var nx = NV.screens.nextScenario();
-      b.appendChild(nx
-        ? NV.ui.button('Продолжить: ' + nx.title, 'btn-primary btn-wide', function () { NV.engine.start(nx.id); })
+      bar.appendChild(nx
+        ? NV.ui.button('Продолжить: ' + NV.data.view(nx).title, 'btn-primary btn-wide', function () { NV.engine.start(nx.id); })
         : NV.ui.button('Смотреть итоги', 'btn-primary btn-wide', function () { NV.screens.results(); }));
-      b.appendChild(NV.ui.button('К списку', 'btn-quiet btn-wide', function () { NV.screens.map(); }));
     }
 
     intro();
