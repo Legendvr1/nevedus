@@ -9,7 +9,6 @@
 .scn-apps {
   position: relative; flex: 1; min-height: 0; overflow: hidden;
   background: #fff;
-  --dock-h: 0px;
 }
 
 .app {
@@ -103,8 +102,11 @@
 .ls-shelf { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
 .ls-shelf span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .9); color: #444746; }
 .ls-shelf .ic { width: 14px; height: 14px; }
-.ls-note:hover { background: #F2F4F7; }
+@media (hover: hover) and (pointer: fine) {
+  .ls-note:hover { background: #F2F4F7; }
+}
 .ls-note.opening { background: #E8EEF7; }
+.ls-note:focus-visible { outline-offset: -4px; } /* список обрезает всё, что снаружи карточки */
 .ls-foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; padding: 12px 18px 0; }
 .ls-btn {
   width: 48px; height: 48px; border-radius: 50%; flex: none;
@@ -112,22 +114,24 @@
   background: rgba(0, 0, 0, .28);
 }
 .ls-btn .ic { width: 22px; height: 22px; }
-.ls-lock { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ls-lock { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 8px; }
 .ls-finger { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color .2s, color .2s; }
 .ls-finger .ic { width: 30px; height: 30px; opacity: .92; }
 .lockscreen.auth .ls-finger { background: rgba(255, 255, 255, .92); color: #1E6B3F; }
 .lockscreen.auth .ls-padlock { opacity: 0; }
-.ls-hint { margin: 0; font-size: 13px; color: #fff; opacity: .9; text-align: center; }
+.ls-hint { margin: 0; font-size: 13px; font-size: clamp(12px, 3.3cqw, 13px); text-wrap: balance; color: #fff; opacity: .9; text-align: center; }
 
 /* ---------- Всплывающее уведомление ---------- */
 
 .banner {
-  position: absolute; z-index: 35; top: calc(var(--top-safe) + 4px); left: 8px; right: 8px; width: auto;
+  position: absolute; z-index: 12; top: calc(var(--top-safe) + 4px); left: 8px; right: 8px; width: auto; /* под слоем пометок */
   box-shadow: 0 2px 6px rgba(0, 0, 0, .18), 0 0 0 1px rgba(0, 0, 0, .06);
   transform: translateY(-130%);
   transition: transform calc(.52s * var(--speed)) var(--ease-calm);
 }
 .banner.in { transform: none; }
+/* разбор отметил адрес или номер в шапке: уведомление опускается под неё */
+.banner.in.low, .call-notices.low { transform: translateY(var(--drop)); }
 
 /* ---------- Переписка ---------- */
 
@@ -148,8 +152,8 @@
 .chat-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
 .av { display: inline-grid; place-items: center; flex: none; border-radius: 50%; color: #fff; font-weight: 500; font-size: 15px; }
 .av-ic .ic { width: 55%; height: 55%; }
-.chat-names { display: flex; flex-direction: column; min-width: 0; }
-.chat-name { font-weight: 500; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.25; }
+.chat-names { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.chat-name { font-weight: 500; font-size: 17px; font-size: min(17px, 4.7cqw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.25; }
 .chat-verified .ic { width: 15px; height: 15px; display: inline-block; vertical-align: -2px; }
 .chat-sub { font-size: 13px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-sub.is-typing { opacity: 1; }
@@ -173,11 +177,11 @@
 .chat-scroll {
   flex: 1; min-height: 0;
   overflow-y: auto; overscroll-behavior: contain;
-  padding: 10px 10px calc(var(--dock-h, 0px) + 14px);
+  --feed-gap: 14px;
+  padding: 10px 10px calc(var(--cover, 0px) + var(--feed-gap)); /* --cover — сколько ленты закрыла панель внизу */
   background: var(--chat-bg);
-  transition: padding-bottom .3s var(--ease-out);
 }
-.chat-scroll.pen-reserve { padding-bottom: calc(var(--reserve) + 24px); }
+.settling { transition: padding-bottom .3s var(--ease-out); }
 .chat-feed { display: flex; flex-direction: column; gap: 4px; }
 
 .chat-date, .chat-system { display: flex; justify-content: center; margin: 8px 0 6px; }
@@ -217,6 +221,8 @@
 .chat-sms .bubble-meta { display: none; }
 .ticks { width: 16px; height: 11px; }
 .bubble-fwd { display: block; font-size: 12.5px; font-weight: 500; color: var(--accent); margin-bottom: 2px; }
+/* адрес сайта переносится целиком: его читают от начала до конца */
+.lnk { display: inline-block; max-width: 100%; }
 .bubble-text .lnk { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .chat-sms .bubble-text .lnk { color: #0B57D0; }
 .me .bubble-text .lnk { color: inherit; }
@@ -292,31 +298,32 @@
 
 /* ---------- Звонок ----------
    Как экран вызова Android: ровный тёмный фон, круглые кнопки,
-   красная кнопка-капсула, реплики — в окне субтитров. */
+   красная кнопка-капсула, реплики — в окне субтитров.
+   Шапка одинакова во всех состояниях: номер не прыгает и не меняет размер. */
 
 .call { --a-bg: #1F1F1F; --a-fg: #E3E3E3; color: #E3E3E3; background: #1F1F1F; --pen: #FF6B7A; }
 .call-head {
+  flex: none;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  padding: calc(var(--top-safe) + 16px) 16px 8px;
+  padding: calc(var(--top-safe) + 20px) 16px 12px;
 }
-.call-kind { font-size: 14px; color: #C4C7C5; margin-bottom: 14px; }
-.call.is-active .call-kind, .call.is-ended .call-kind { display: none; }
-.call-name { position: relative; font-size: 32px; font-weight: 400; line-height: 1.2; transition: font-size .3s; }
-/* отбой: имя перечёркнуто сразу, экран свободен через полсекунды */
+.call-name { position: relative; isolation: isolate; font-size: 28px; font-weight: 400; line-height: 1.2; }
+/* отбой: номер перечёркнут, линия проходит позади цифр. Если номер — красный флаг,
+   его обводит разбор, и перечёркивание уступает место обводке */
 .call-strike {
-  position: absolute; left: -8px; top: 0; width: calc(100% + 16px); height: 100%;
+  position: absolute; z-index: -1; left: -8px; top: 0; width: calc(100% + 16px); height: 100%;
   overflow: visible; pointer-events: none;
   fill: none; stroke: #FF5D72; stroke-width: 4; stroke-linecap: round;
   animation: strike calc(.14s * var(--speed)) ease-out both;
 }
 .call-strike path { vector-effect: non-scaling-stroke; }
+.pen-marked .call-strike { display: none; }
 @keyframes strike { from { clip-path: inset(-20% 104% -20% -4%); } to { clip-path: inset(-20% -4% -20% -4%); } }
-.call.is-active .call-name, .call.is-ended .call-name { font-size: 24px; }
 .call-number { font-size: 15px; color: #C4C7C5; margin-top: 4px; }
 .call-label { font-size: 13px; color: #C4C7C5; margin-top: 2px; }
-.call-status { font-size: 15px; color: #C4C7C5; margin-top: 6px; font-variant-numeric: tabular-nums; min-height: 1px; }
-.call.is-ended .call-status { color: #F2B8B5; }
-.call-av-wrap { margin-top: 40px; }
+.call-status { font-size: 15px; line-height: 1.4; color: #C4C7C5; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.call.is-ended .call-status, .call.is-missed .call-status { color: #F2B8B5; }
+.call-av-wrap { margin-top: 36px; }
 .call-av {
   width: 120px; height: 120px; border-radius: 50%;
   display: grid; place-items: center;
@@ -325,43 +332,41 @@
 }
 .call-av-ic { background: #3E4C5E; color: #C9D8EC; }
 .call-av-ic .ic { width: 56px; height: 56px; }
-.call.is-active .call-av-wrap, .call.is-ended .call-av-wrap { display: none; }
+.call.is-active .call-av-wrap { display: none; }
 
+/* входящий: «Отклонить» и «Ответить» — две отдельные кнопки */
 .call-ringing {
-  position: absolute; left: 0; right: 0; bottom: calc(var(--bottom-safe) + 26px);
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  position: absolute; left: 0; right: 0; bottom: calc(var(--bottom-safe) + 32px);
+  display: flex; justify-content: space-between; padding: 0 40px;
 }
-.call-sw-hint {
-  display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
-  border: 0; background: none; padding: 6px 10px;
-  font-family: var(--f-native); font-size: 13px; color: #C4C7C5;
-  transition: opacity .2s, color .2s;
+.call-hint {
+  position: absolute; left: 24px; right: 24px; bottom: 100%; margin: 0 0 20px;
+  font-family: var(--f-ui); font-size: 14px; line-height: 1.4; text-align: center; text-wrap: balance; color: #C4C7C5;
 }
-.call-sw-hint .ic { width: 18px; height: 18px; }
-.call-sw-up .ic { animation: sw-up 1.6s ease-in-out infinite; }
-.call-sw-down .ic { opacity: .6; }
-@keyframes sw-up { 0%, 60%, 100% { transform: none; opacity: .55; } 30% { transform: translateY(-5px); opacity: 1; } }
-.call-sw-hint.off { visibility: hidden; }
-.call-track {
-  width: 84px; height: 156px; border-radius: 42px;
-  display: grid; place-items: center;
-  background: rgba(255, 255, 255, .07);
+.call-pick {
+  display: grid; justify-items: center; gap: 10px;
+  min-width: 96px; padding: 6px 4px; border: 0; border-radius: 16px; background: none;
+  font-family: var(--f-native); font-size: 14px; color: #E3E3E3;
 }
-.call-knob { touch-action: none; cursor: grab; transition: transform .25s var(--ease-out), background-color .2s; }
-.call-knob:active { cursor: grabbing; transition: background-color .2s; }
-.call-ringing.to-up .call-knob { background: #1E8E3E; }
-.call-ringing.to-down .call-knob { background: #DC362E; }
-.call-ringing.to-up .call-sw-up, .call-ringing.to-down .call-sw-down { opacity: 0; }
-.call-ringing.nudge .call-knob { animation: knob-nudge .7s var(--ease-out); }
-@keyframes knob-nudge { 30% { transform: translateY(-26px); } 60% { transform: translateY(4px); } }
+.call-pick .call-btn { width: 72px; height: 72px; transition: transform .12s, filter .12s; }
+.call-pick .call-btn .ic { width: 30px; height: 30px; }
+.call-pick:active .call-btn { transform: scale(.94); filter: brightness(.88); }
+.call-pick:focus-visible { outline-color: #A8C7FA; }
+.call-decline .call-btn { background: #DC362E; }
+.call-accept .call-btn { background: #1E8E3E; }
+.call-accept .ic { animation: handset 1.9s ease-in-out infinite; }
+@keyframes handset { 0%, 45%, 100% { rotate: 0deg; } 7%, 23% { rotate: -13deg; } 15%, 31% { rotate: 11deg; } }
 .call-btn { width: 68px; height: 68px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; }
 .call-btn .ic { width: 28px; height: 28px; }
 .call-end { background: #DC362E; }
-.call-accept { background: #3A6F4B; box-shadow: 0 0 0 6px rgba(30, 142, 62, .25); }
 .call-btn:disabled { opacity: .45; cursor: not-allowed; }
 
-.call-notices { position: absolute; z-index: 5; top: calc(var(--top-safe) + 4px); left: 8px; right: 8px; }
+.call-notices { position: absolute; z-index: 5; top: calc(var(--top-safe) + 4px); left: 8px; right: 8px; transition: transform calc(.3s * var(--speed)) var(--ease-calm); }
 .call-sms { box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+/* СМС легла поверх шапки: из-под неё ничего не торчит */
+.call-head { transition: opacity .2s; }
+.call:has(.call-sms) .call-head { opacity: 0; }
+.call:has(.call-notices.low) .call-head { opacity: 1; }
 .call-sms.pop { animation: note-down calc(.52s * var(--speed)) var(--ease-calm) both; }
 @keyframes note-down { from { transform: translateY(-130%); } }
 
@@ -370,10 +375,10 @@
   flex: 1; min-height: 80px; margin: 6px 12px 8px;
   border-radius: 20px; background: #2B2B2B;
 }
-.call.is-active .call-cap, .call.is-ended .call-cap { display: flex; }
+.call.is-active .call-cap { display: flex; animation: app-in calc(.25s * var(--speed)) var(--ease-out) both; }
 .call-cap-h { display: flex; align-items: center; gap: 6px; padding: 10px 14px 2px; font-size: 12px; font-weight: 500; color: #A8C7FA; }
 .call-cap-h .ic { width: 16px; height: 16px; }
-.call-scroll { flex: 1; min-height: 40px; overflow-y: auto; padding: 4px 14px 10px; }
+.call-scroll { flex: 1; min-height: 40px; overflow-y: auto; overscroll-behavior: contain; --feed-gap: 12px; padding: 10px 14px calc(var(--cover, 0px) + var(--feed-gap)); -webkit-mask: linear-gradient(transparent, #000 12px); mask: linear-gradient(transparent, #000 12px); }
 .call-lines { display: flex; flex-direction: column; gap: 10px; }
 .call-line { max-width: 100%; font-size: 16px; line-height: 1.42; color: #F1F1F1; }
 .call-line.me { color: #ABAFB4; }
@@ -387,16 +392,8 @@
 .call-grid b { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #333537; color: #E3E3E3; }
 .call-grid i { font-style: normal; white-space: nowrap; }
 .call-grid .ic { width: 24px; height: 24px; }
-.call:has(.dock) .call-grid { display: none; }
+.call.asked .call-grid { display: none; } /* место кнопок разговора занимают варианты ответа */
 .call-hang { width: 96px; height: 56px; border-radius: 28px; }
-/* пока открыт разбор, шапка звонка сжимается — субтитрам нужно место */
-.fb-open .call-head { flex-direction: row; justify-content: center; align-items: baseline; gap: 10px; padding-top: calc(var(--top-safe) + 10px); padding-bottom: 4px; }
-.fb-open .call .call-name { font-size: 18px; white-space: nowrap; }
-.fb-open .call .call-status { font-size: 13px; white-space: nowrap; }
-.fb-open .call-number, .fb-open .call-label { display: none; }
-.fb-open .call-status { margin-top: 0; }
-.fb-open .call-controls { display: none; }
-.fb-open .call-cap { margin-bottom: 0; border-radius: 20px 20px 0 0; }
 .call-hang .ic { width: 26px; height: 26px; }
 
 /* ---------- Браузер (как Chrome для Android) ---------- */
@@ -418,14 +415,15 @@
 .br-url { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
 .br-lock { display: flex; color: #444746; flex: none; }
 .br-lock .ic { width: 16px; height: 16px; }
-.br-host { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+.br-host { position: relative; white-space: nowrap; overflow: hidden; font-size: 15px; --a: 0px; --b: 0px; -webkit-mask: linear-gradient(90deg, transparent, #000 var(--a), #000 calc(100% - var(--b)), transparent); mask: linear-gradient(90deg, transparent, #000 var(--a), #000 calc(100% - var(--b)), transparent); }
+.br-host.cut-start { --a: 22px; }
+.br-host.cut-end { --b: 22px; }
 .br-sub, .br-path { color: #747775; }
 .br-reg { color: #1F1F1F; }
 .br-tabs { width: 22px; height: 22px; margin: 0 9px; flex: none; border: 2px solid #444746; border-radius: 5px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #444746; }
 .br-progress { height: 3px; background: #0B57D0; transform: scaleX(0); transform-origin: left; }
 .br-progress.go { animation: br-load .7s var(--ease-out) forwards; }
 @keyframes br-load { 0% { transform: scaleX(0); opacity: 1; } 80% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-.br-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--dock-h, 0px) + var(--bottom-safe) + 8px); transition: padding-bottom .3s; }
-.br-scroll.pen-reserve { padding-bottom: calc(var(--reserve) + 24px); }
+.br-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; --feed-gap: 24px; padding-bottom: calc(var(--cover, 0px) + var(--feed-gap)); }
 .browser.hunting .br-scroll, .browser.hunting .br-bar { cursor: crosshair; }
 .browser.hunting .br-scroll *, .browser.hunting .br-bar * { cursor: crosshair; }

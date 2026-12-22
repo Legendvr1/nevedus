@@ -1,16 +1,19 @@
 /*
  * Разбор после каждого выбора: вердикт, объяснение, красные флаги
- * (одновременно подсвечиваются на экране), приёмы социальной инженерии и совет.
+ * (одновременно обводятся на экране), приёмы социальной инженерии и совет.
  */
 (function (NV) {
   'use strict';
   var U = NV.util;
 
   var VERDICT = {
-    safe: { label: 'Верное решение', word: 'Верно', cls: 'safe', icon: 'check' },
-    risky: { label: 'Рискованно', word: 'Рискованно', cls: 'risk', icon: 'alert' },
-    danger: { label: 'Опасно', word: 'Опасно', cls: 'danger', icon: 'x' }
+    safe: { label: 'Верное решение', cls: 'safe', icon: 'shield' },
+    risky: { label: 'Рискованно', cls: 'risk', icon: 'alert' },
+    danger: { label: 'Опасно', cls: 'danger', icon: 'shieldx' }
   };
+
+  /* поиск признаков — не решение, поэтому штамп говорит о внимательности */
+  var HUNT_STAMP = { safe: 'Внимательно', risky: 'Не всё замечено', danger: 'Много пропущено' };
 
   function findFlagEls(root, id) {
     return U.$$('[data-flag]', root).filter(function (el) {
@@ -19,15 +22,28 @@
     });
   }
 
+  /** Уведомление накрыло шапку с пометкой (номер звонящего, адрес сайта): оно опускается под неё */
+  function uncover(root, els) {
+    U.$$('.banner.in, .call-notices', root).forEach(function (nt) {
+      var head = nt.offsetHeight ? els.map(function (el) { return el.closest('.br-bar, .call-head, .chat-head'); }).filter(function (h) { return h && !h.closest('.app-hidden'); })[0] : null;
+      nt._drop = head ? Math.round(head.getBoundingClientRect().bottom - nt.offsetParent.getBoundingClientRect().top - nt.offsetTop + 4) : 0;
+      nt.style.setProperty('--drop', nt._drop + 'px');
+      nt.classList.toggle('low', nt._drop > 0);
+    });
+  }
+
   NV.feedback = {
     VERDICT: VERDICT,
+    /** Подпись к решению в списках: у поиска признаков она своя */
+    labelOf: function (d) { return d.hunt ? HUNT_STAMP[d.v] : VERDICT[d.v].label; },
 
     /**
      * p = {
      *   view — элемент экрана сценария, root — где искать флаги,
      *   scn — сценарий, fb — { v, title, text, tip, flags[], tech[] },
      *   list — готовый список флагов [{label, note, ok}] (для поиска флагов),
-     *   marked — флаги уже обведены (поиск флагов)
+     *   markedEls — уже обведённые места (поиск флагов),
+     *   good — в списке признаки настоящего сообщения, а не флаги
      * }
      */
     show: function (p) {
@@ -44,18 +60,32 @@
         if (p.list) {
           items = p.list;
         } else {
-          (fb.flags || []).forEach(function (id, i) {
-            var label = scn.flags && scn.flags[id];
-            if (!label) return;
-            var els = findFlagEls(p.root, id);
-            els.forEach(function (el) {
+          items = (fb.flags || []).filter(function (id) { return scn.flags && scn.flags[id]; }).map(function (id) {
+            return { label: scn.flags[id], els: findFlagEls(p.root, id) };
+          });
+          // номера идут сверху вниз, как флаги стоят на экране: шапка, уведомление под ней, лента
+          var level = function (el) { return el.closest('.br-bar, .call-head, .chat-head') ? 0 : el.closest('.banner, .call-notices') ? 1 : 2; };
+          items.sort(function (a, b) {
+            if (!a.els.length || !b.els.length) return b.els.length - a.els.length;
+            var d = level(a.els[0]) - level(b.els[0]);
+            if (d) return d;
+            return a.els[0].compareDocumentPosition(b.els[0]) & 2 ? 1 : -1;
+          });
+          items.forEach(function (it, i) {
+            it.onScreen = it.els.length > 0;
+            it.els.forEach(function (el) {
               NV.marks.mark(el, i + 1, { delay: i * 40, dim: true });
               markedEls.push(el);
             });
-            items.push({ label: label, onScreen: els.length > 0 });
           });
         }
         if (p.markedEls) markedEls = p.markedEls;
+        // всплывшее уведомление без пометок больше не нужно: оно только закрывает экран
+        U.$$('.banner', p.root).forEach(function (bn) {
+          if (!markedEls.some(function (el) { return bn.contains(el); })) bn.classList.remove('in');
+        });
+
+        uncover(p.root, markedEls);
 
         var titleId = 'fbT' + Date.now();
         var sheet = U.h('div', { class: 'fb-sheet v-' + V.cls, role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': titleId, tabindex: '-1' });
@@ -63,27 +93,26 @@
         var body = U.h('div', { class: 'fb-body' });
 
         body.appendChild(U.h('div', { class: 'fb-verdict' },
-          U.h('span', { class: 'fb-stamp', text: V.word }),
-          fb.score !== undefined ? U.h('span', { class: 'fb-score', text: fb.score }) : null
+          U.h('span', { class: 'fb-stamp', html: NV.icon(p.list ? 'eye' : V.icon) + '<span>' + (p.list ? HUNT_STAMP[fb.v] : fb.stamp || V.label) + '</span>' })
         ));
         body.appendChild(U.h('h3', { class: 'fb-title', id: titleId, text: U.nbsp(fb.title) }));
         if (fb.text) body.appendChild(U.h('p', { class: 'fb-text', html: U.rich(fb.text) }));
 
         if (items.length) {
-          var ol = U.h('ol', { class: 'fb-flags' });
+          var ol = U.h('ol', { class: 'fb-flags' + (p.good ? ' good' : '') });
           items.forEach(function (it, i) {
             var li = U.h('li', { class: it.ok === false ? 'missed' : (it.ok === true ? 'found' : '') },
               U.h('span', { class: 'fb-num', text: String(i + 1), 'aria-hidden': 'true' }),
               U.h('span', { class: 'fb-flag-t' },
-                U.h('span', { text: it.label }),
-                it.note ? U.h('small', { text: it.note }) : null,
+                U.h('span', { html: U.rich(it.label) }),
+                it.note ? U.h('small', { html: U.rich(it.note) }) : null,
                 it.ok === false ? U.h('em', { text: 'пропущено' }) : null
               )
             );
             ol.appendChild(li);
           });
           body.appendChild(U.h('div', { class: 'fb-block' },
-            U.h('h4', { text: items.length === 1 ? 'Красный флаг' : 'Красные флаги' }), ol));
+            U.h('h4', { text: p.good ? 'Признаки настоящего сообщения' : items.length === 1 ? 'Красный флаг' : 'Красные флаги' }), ol));
         }
 
         if (fb.tech && fb.tech.length) {
@@ -119,10 +148,11 @@
         /* сводка под заголовком: открывает подробный разбор */
         var techN = (fb.tech || []).filter(function (id) { return NV.data.techById[id]; }).length;
         var parts = [];
-        if (items.length) parts.push(items.length + ' ' + U.plural(items.length, 'красный флаг', 'красных флага', 'красных флагов'));
-        if (techN) parts.push(techN + ' ' + U.plural(techN, 'приём мошенника', 'приёма мошенника', 'приёмов мошенника'));
+        if (items.length) parts.push(items.length + ' ' + (p.good ? U.plural(items.length, 'признак', 'признака', 'признаков') : U.plural(items.length, 'флаг', 'флага', 'флагов')));
+        if (techN) parts.push(techN + ' ' + U.plural(techN, 'приём', 'приёма', 'приёмов'));
         if (fb.tip) parts.push(fb.v === 'safe' ? 'совет' : 'как правильно');
-        var more = U.h('button', { class: 'fb-more', type: 'button', html: '<span>' + (parts.length ? parts.join(', ') : 'Подробнее') + '</span>' + NV.icon('chevup') });
+        var summary = parts.join(', ') || 'подробнее';
+        var more = U.h('button', { class: 'fb-more', type: 'button', html: '<span>' + summary.charAt(0).toUpperCase() + summary.slice(1) + '</span>' + NV.icon('chevup') });
         body.querySelector('.fb-title').insertAdjacentElement('afterend', more);
 
         var peek = U.h('button', { class: 'btn btn-quiet fb-peek', type: 'button', html: NV.icon('eye') + '<span>На экране</span>' });
@@ -132,11 +162,8 @@
         sheet.appendChild(grip);
         sheet.appendChild(body);
         sheet.appendChild(actions);
-        /* цвет оценки растекается от кнопки, которую нажали */
-        sheet.classList.add('in');
         p.view.appendChild(sheet);
-        p.view.classList.add('fb-open', 'fbv-' + V.cls);
-        NV.motion.flood(sheet);
+        p.view.classList.add('fb-open');
 
         /*
          * Три положения шторки: «кратко» (вердикт и заголовок — пометки на экране
@@ -152,6 +179,7 @@
           sheet.classList.toggle('collapsed', target === 'hidden');
           state = target;
           if (target !== 'full') body.scrollTop = 0;
+          NV.feed.under(p.root, sheet, markedEls);
           var after = sheet.getBoundingClientRect().top;
           if (!U.reducedMotion() && Math.abs(before - after) > 1) {
             sheet.style.transition = 'none';
@@ -163,7 +191,6 @@
           grip.setAttribute('aria-label', target === 'full' ? 'Свернуть разбор' : 'Развернуть разбор');
           more.setAttribute('aria-expanded', String(target === 'full'));
           peek.innerHTML = target === 'hidden' ? NV.icon('list') + '<span>К разбору</span>' : NV.icon('eye') + '<span>На экране</span>';
-          setTimeout(function () { NV.marks.reveal(markedEls, sheet.getBoundingClientRect().top); }, U.reducedMotion() ? 0 : 340);
         }
         sheet.classList.add('s-peek');
         more.setAttribute('aria-expanded', 'false');
@@ -246,10 +273,9 @@
         }
 
         requestAnimationFrame(function () {
-          setTimeout(function () {
-            NV.marks.reveal(markedEls, sheet.getBoundingClientRect().top);
-            sheet.focus({ preventScroll: true });
-          }, U.reducedMotion() ? 0 : 280);
+          sheet.classList.add('in');
+          NV.feed.under(p.root, sheet, markedEls);
+          setTimeout(function () { sheet.focus({ preventScroll: true }); }, U.reducedMotion() ? 0 : 280);
         });
 
         function finish() {
@@ -257,8 +283,10 @@
           stopListening();
           sheet.classList.remove('in');
           sheet.classList.add('out');
-          p.view.classList.remove('fb-open', 'fbv-' + V.cls);
+          p.view.classList.remove('fb-open');
           NV.marks.clear(p.root);
+          uncover(p.root, []);
+          NV.feed.free(p.root);
           setTimeout(function () { sheet.remove(); resolve(); }, U.reducedMotion() ? 0 : 260);
         }
         function onKey(e) {

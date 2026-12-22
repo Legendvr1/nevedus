@@ -49,20 +49,13 @@
         });
         dock.appendChild(list);
 
+        if (inSlot) opts.host.parentNode.classList.add('asked');
         opts.host.appendChild(dock);
         requestAnimationFrame(function () {
           dock.classList.add('in');
-          if (!inSlot) opts.host.style.setProperty('--dock-h', dock.offsetHeight + 'px');
-          // панель заняла место внизу: прокрутить переписку или расшифровку звонка к последней реплике
-          var scope = inSlot ? opts.host.parentNode : opts.host;
-          var toBottom = function () {
-            Array.prototype.forEach.call(scope.querySelectorAll('.chat-scroll, .call-scroll'), function (sc) {
-              sc.scrollTo({ top: sc.scrollHeight, behavior: U.reducedMotion() ? 'auto' : 'smooth' });
-            });
-          };
-          setTimeout(toBottom, 320);
+          // последние реплики остаются видны над панелью
+          if (!done) NV.feed.under(inSlot ? opts.host.parentNode : opts.host, dock);
         });
-        function releaseSpace() { if (!inSlot) opts.host.style.setProperty('--dock-h', '0px'); }
         setTimeout(function () { if (buttons[0] && !done) buttons[0].focus({ preventScroll: true }); }, 350);
 
         /* --- таймер давления --- */
@@ -115,8 +108,8 @@
           if (tId) clearInterval(tId);
           document.removeEventListener('keydown', onKey);
           if (opts.hangButton) opts.hangButton.removeEventListener('click', onHang);
+          if (!inSlot) NV.feed.free(opts.host);
           dock.remove();
-          releaseSpace();
         };
 
         function choose(o, btn) {
@@ -125,7 +118,6 @@
           if (tId) clearInterval(tId);
           document.removeEventListener('keydown', onKey);
           if (opts.hangButton) opts.hangButton.removeEventListener('click', onHang);
-          if (btn) NV.motion.from(btn);
           dock.classList.add('decided');
           buttons.forEach(function (b) { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
           if (btn) btn.classList.add('chosen');
@@ -133,8 +125,11 @@
           setTimeout(function () {
             dock.classList.remove('in');
             dock.classList.add('out');
-            setTimeout(function () { dock.remove(); }, 260);
-            releaseSpace();
+            setTimeout(function () {
+              if (inSlot) NV.feed.hold(opts.host.parentNode, function () { dock.remove(); });
+              else dock.remove();
+            }, 260);
+            // место под панелью остаётся: сразу за выбором откроется разбор
             resolve({ option: o, ms: ms, timeouts: timeouts });
           }, U.reducedMotion() ? 60 : 160);
         }

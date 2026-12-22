@@ -100,15 +100,12 @@
       steps.appendChild(U.h('li', null, cb, U.h('label', { for: id }, U.h('b', { text: st.t }), U.h('span', { text: st.d }))));
     });
     U.shuffle(H.options).forEach(function (o) {
-      var b = U.h('button', { class: 'opt', type: 'button' }, U.h('span', { class: 'opt-t', text: o.t }));
+      var b = U.h('button', { class: 'opt', type: 'button', 'data-ok': o.ok ? '' : null }, U.h('span', { class: 'opt-t', text: o.t }));
       b.addEventListener('click', function () {
         U.$$('.opt', opts).forEach(function (x) { x.disabled = true; x.classList.add('dim'); });
-        var right = H.options.find(function (x) { return x.ok; });
-        U.$$('.opt', opts).forEach(function (x) {
-          if (x.textContent === right.t) { x.classList.remove('dim'); x.classList.add('right'); }
-        });
+        U.$$('.opt[data-ok]', opts).forEach(function (x) { x.classList.remove('dim'); x.classList.add('right'); });
         if (!o.ok) { b.classList.remove('dim'); b.classList.add('wrong'); }
-        why.textContent = (o.ok ? 'Верно. ' : 'Не совсем. ') + o.why;
+        why.textContent = U.nbsp((o.ok ? 'Верно. ' : 'Не совсем. ') + o.why);
         why.className = 'help-why ' + (o.ok ? 'ok' : 'no');
         why.hidden = false;
         steps.hidden = false;
@@ -135,10 +132,10 @@
     var b = view.body;
     var base = U.siteUrl();
 
-    b.appendChild(U.h('p', { class: 'block-text share-lead', text: 'Отправьте близкому человеку ссылку на ситуацию: пусть пройдёт её без подсказок. Потом обсудите, где был подвох.' }));
+    var lead = U.h('p', { class: 'block-text share-lead', text: 'Отправьте близкому человеку ссылку на ситуацию: пусть пройдёт её без подсказок. Потом обсудите, где был подвох.' });
 
     if (!base) {
-      b.appendChild(U.h('p', { class: 'block-text', text: 'Тренажёр открыт как файл. Опубликуйте его (например, на GitHub Pages) или укажите адрес в js/config.js — тогда здесь появятся ссылка и QR-код.' }));
+      b.appendChild(U.h('div', { class: 'sheet' }, lead, U.h('p', { class: 'block-text', text: 'Тренажёр открыт как файл. Опубликуйте его (например, на GitHub Pages) или укажите адрес в js/config.js — тогда здесь появятся ссылка и QR-код.' })));
       NV.ui.mount(view, 'forward');
       return;
     }
@@ -185,7 +182,7 @@
     select.addEventListener('change', function () { pick = select.value || null; draw(); });
     fillSelect(); draw();
 
-    b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Кому' }), whoSeg));
+    b.appendChild(U.h('section', { class: 'block' }, lead, U.h('h2', { text: 'Кому' }), whoSeg));
     var bigBox = U.h('input', { type: 'checkbox', class: 'share-big-cb' });
     bigBox.addEventListener('change', function () { big = bigBox.checked; draw(); });
     b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Что пройти' }), select,

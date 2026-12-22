@@ -60,12 +60,12 @@
     rp.steps.forEach(function (s) {
       if (s.divider) { ol.appendChild(U.h('li', { class: 'rp-div', text: s.divider })); return; }
       ol.appendChild(U.h('li', null,
-        s.said ? U.h('p', { class: 'rp-said', text: '«' + s.said.replace(/^«|»$/g, '') + '»' }) : null,
-        U.h('p', { class: 'rp-choice', html: NV.icon('check') + '<span>' + U.esc(U.plain(s.choice)) + '</span>' }),
+        s.said ? U.h('p', { class: 'rp-said', html: U.rich('«' + s.said.replace(/^«|»$/g, '') + '»') }) : null,
+        U.h('p', { class: 'rp-choice', html: NV.icon('check') + '<span>' + U.rich(U.plain(s.choice)) + '</span>' }),
         s.why ? U.h('p', { class: 'rp-why', html: U.rich(s.why) }) : null));
     });
     var box = U.h('section', { class: 'block rp' }, U.h('h2', { text: 'Как было бы правильно' }), ol);
-    if (rp.end) box.appendChild(U.h('p', { class: 'rp-end', html: NV.icon('shield') + '<span>Итог: ' + U.esc(rp.end.title) + '</span>' }));
+    if (rp.end) box.appendChild(U.h('p', { class: 'rp-end', html: NV.icon('shield') + '<span>Итог: ' + U.rich(rp.end.title) + '</span>' }));
     return box;
   };
 
@@ -101,9 +101,9 @@
       btn.addEventListener('click', function () { NV.audio.unlock(); NV.engine.start(m.id); });
       ul.appendChild(U.h('li', null, btn));
     });
-    return U.h('details', { class: 'mist', open: days >= 3 },
-      U.h('summary', null, U.h('span', { text: 'Работа над ошибками' }), U.h('em', { text: String(list.length) }), U.h('span', { html: NV.icon('chevdown') })),
-      U.h('p', { text: sub }),
+    return U.h('section', { class: 'block mist' + (days >= 3 ? ' due' : '') },
+      U.h('h2', { text: 'Работа над ошибками' }),
+      U.h('p', { class: 'block-sub', text: sub }),
       ul);
   };
 })(window.NV = window.NV || {});

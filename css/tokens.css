@@ -1,19 +1,27 @@
 /* ============================================================
    Токены: цвета, шрифты, размеры.
-   Идея оформления — чистый экран: всё чёрно-белое и спокойное,
-   а цвет появляется только вместе с оценкой. Мятный — верно,
-   абрикосовый — рискованно, розовый — опасно.
+   Фон — обои, как в мессенджере, с рисунками по теме (наживка, ключи,
+   коды, звонки). Действия пользователя — синие, разбор — красная ручка.
    ============================================================ */
 
-@font-face { font-family: "Geologica"; font-weight: 400; font-display: swap; src: url("../fonts/geologica-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Geologica"; font-weight: 400; font-display: swap; src: url("../fonts/geologica-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Geologica"; font-weight: 400; font-display: swap; src: url("../fonts/geologica-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+20A0-20AB, U+20AD-20C0; }
-@font-face { font-family: "Geologica"; font-weight: 600; font-display: swap; src: url("../fonts/geologica-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Geologica"; font-weight: 600; font-display: swap; src: url("../fonts/geologica-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Geologica"; font-weight: 600; font-display: swap; src: url("../fonts/geologica-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+20A0-20AB, U+20AD-20C0; }
-@font-face { font-family: "Geologica"; font-weight: 700; font-display: swap; src: url("../fonts/geologica-cyrillic-700-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Geologica"; font-weight: 700; font-display: swap; src: url("../fonts/geologica-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Geologica"; font-weight: 700; font-display: swap; src: url("../fonts/geologica-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Golos Text"; font-weight: 400; font-display: swap; src: url("../fonts/golos-text-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Golos Text"; font-weight: 400; font-display: swap; src: url("../fonts/golos-text-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Golos Text"; font-weight: 500; font-display: swap; src: url("../fonts/golos-text-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Golos Text"; font-weight: 500; font-display: swap; src: url("../fonts/golos-text-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Golos Text"; font-weight: 600; font-display: swap; src: url("../fonts/golos-text-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Golos Text"; font-weight: 600; font-display: swap; src: url("../fonts/golos-text-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Golos Text"; font-weight: 700; font-display: swap; src: url("../fonts/golos-text-cyrillic-700-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Golos Text"; font-weight: 700; font-display: swap; src: url("../fonts/golos-text-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url("../fonts/unbounded-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url("../fonts/unbounded-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url("../fonts/unbounded-cyrillic-800-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url("../fonts/unbounded-latin-800-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "Caveat"; font-weight: 600; font-display: swap; src: url("../fonts/caveat-cyrillic-600-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Caveat"; font-weight: 600; font-display: swap; src: url("../fonts/caveat-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Caveat"; font-weight: 700; font-display: swap; src: url("../fonts/caveat-cyrillic-700-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Caveat"; font-weight: 700; font-display: swap; src: url("../fonts/caveat-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 /* Roboto — системный шрифт Android: им написано всё внутри «телефона» */
 @font-face { font-family: "Roboto"; font-weight: 400; font-display: swap; src: url("../fonts/roboto-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -24,30 +32,59 @@
 @font-face { font-family: "Roboto"; font-weight: 700; font-display: swap; src: url("../fonts/roboto-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
-  /* Чёрный и белый */
-  --ink: #17181C;          /* текст и главные кнопки */
-  --ink-2: #54565D;        /* второстепенный текст */
-  --ink-3: #6A6C73;        /* подписи */
-  --paper: #F4F4F1;        /* фон экранов */
-  --paper-2: #E8E8E3;      /* подложки */
-  --card: #fff;
-  --rule: #E6E6E1;         /* тонкие линии внутри карточек */
-  --track: #E1E1DB;        /* дорожки шкал */
-  --track-2: #C6C6C0;
+  /* Текст и поверхности */
+  --ink: #1A2340;          /* основной текст */
+  --ink-2: #47526F;        /* второстепенный текст */
+  --ink-3: #66718D;        /* подписи */
+  --paper: #EEF2F9;        /* цвет обоев */
+  --wall: url("../img/wall.svg") 0 0 / 420px;
+  --panel: #F7F9FC;        /* панель выбора и разбор */
+  --paper-2: #EDF1F7;      /* подложки на карточках */
+  --rule: #D6DDE9;         /* тонкие линии */
+  --card: #fff;            /* карточки */
+  --hover: #F7F9FE;
+  --track: #E2E7F0;        /* дорожки шкал */
+  --track-2: #CBD3E1;
 
-  /* Оценки */
-  --safe-soft: #B9EFD0;    /* мятный — верно */
-  --risk-soft: #FFD49C;    /* абрикосовый — рискованно */
-  --danger-soft: #FFC0C4;  /* розовый — опасно */
+  --blue: #2448C8;         /* действия пользователя */
+  --blue-ink: #1B379E;
+  --blue-soft: #E7ECFB;
+  --pen: #D61F3C;          /* красная ручка — разбор, флаги */
+  --pen-soft: #FCE8EB;
 
-  /* Стол вокруг телефона */
-  --desk: #E6E6E1;
+  /* Вердикты */
+  --safe: #127A55;
+  --safe-soft: #E3F4EC;
+  --risk: #A85A06;
+  --risk-soft: #FBEFDC;
+  --danger: var(--pen);
+  --danger-soft: var(--pen-soft);
+
+  /* Вокруг телефона на компьютере */
+  --desk: #DCE4F1;
 
   /* Шрифты */
-  --f-ui: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --f-ui: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --f-display: "Unbounded", "Golos Text", system-ui, sans-serif;
+  --f-hand: "Caveat", "Comic Sans MS", cursive;
   --f-native: "Roboto", "Segoe UI", Arial, sans-serif;
 
+  /* Шкала (≈ 1.2) */
+  --t-xs: 0.75rem;
   --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1.1875rem;
+  --t-xl: 1.5rem;
+  --t-2xl: 2rem;
+
+  /* Отступы */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --side: 16px;       /* поля текста */
+  --edge: 12px;       /* от края экрана до листа */
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
 
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-calm: cubic-bezier(.22, .7, .2, 1); /* сообщения: плавно и без отдачи */

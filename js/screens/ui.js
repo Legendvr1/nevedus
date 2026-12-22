@@ -11,17 +11,15 @@
 
   UI.init = function () { stage = document.getElementById('stage'); };
 
-  /** Показать новый экран. dir: 'forward' | 'back' | 'none' | 'flood' (цвет оценки заливает экран) */
+  /** Показать новый экран. dir: 'forward' | 'back' | 'none' */
   UI.mount = function (view, dir) {
     var old = U.$$('.view', stage);
     old.forEach(function (o) {
       if (U.reducedMotion() || dir === 'none') { o.remove(); return; }
-      if (dir === 'flood') { o.classList.add('under'); setTimeout(function () { o.remove(); }, 430); return; }
       o.classList.add('leave');
       setTimeout(function () { o.remove(); }, 230);
     });
-    if (dir === 'flood') view.classList.add('flood');
-    else if (dir !== 'none') {
+    if (dir !== 'none') {
       view.classList.add(dir === 'back' ? 'enter-back' : 'enter');
       // после анимации снять класс: трансформация не должна влиять на вложенные слои
       view.addEventListener('animationend', function (e) {
@@ -29,7 +27,6 @@
       });
     }
     stage.appendChild(view);
-    if (dir === 'flood') NV.motion.flood(view);
     document.getElementById('overlay').innerHTML = '';
     // фокус на заголовок нового экрана — для экранных дикторов и клавиатуры
     setTimeout(function () {
@@ -40,7 +37,7 @@
   };
 
   /**
-   * Каркас экрана тренажёра.
+   * Каркас экрана тренажёра: шапка, прокручиваемая часть на обоях, разделы внизу.
    * o = { title, back: fn|null, backLabel, actions: [el], tab: 'train'|'lib'|'res'|null, cls }
    */
   UI.page = function (o) {
@@ -88,14 +85,14 @@
   };
 
   UI.button = function (text, cls, fn, icon) {
-    var b = U.h('button', { class: 'btn ' + (cls || 'btn-primary'), type: 'button', html: (icon ? NV.icon(icon) : '') + '<span>' + U.esc(text) + '</span>' });
+    var b = U.h('button', { class: 'btn ' + (cls || 'btn-primary'), type: 'button', html: (icon ? NV.icon(icon) : '') + '<span>' + U.esc(U.nbsp(text)) + '</span>' });
     if (fn) b.addEventListener('click', fn);
     return b;
   };
 
   UI.toast = function (text, icon, ms) {
     var host = document.getElementById('toasts');
-    var t = U.h('div', { class: 'toast', html: (icon ? NV.icon(icon) : '') + '<span>' + U.esc(text) + '</span>' });
+    var t = U.h('div', { class: 'toast', html: (icon ? NV.icon(icon) : '') + '<span>' + U.esc(U.nbsp(text)) + '</span>' });
     host.appendChild(t);
     while (host.children.length > 2) host.firstChild.remove();
     setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 220); }, ms || 2400);

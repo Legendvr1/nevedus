@@ -12,7 +12,7 @@
     rows.forEach(function (r) {
       var none = r.pct === null;
       var weak = !none && r.pct < 50;
-      var li = U.h('li', { class: 'meter' + (weak ? ' weak' : '') + (none ? ' none' : NV.ui.scoreCls(r.pct) === 'mid' ? ' mid' : ''), title: r.hint || '' },
+      var li = U.h('li', { class: 'meter' + (weak ? ' weak' : '') + (none ? ' none' : ''), title: r.hint || '' },
         U.h('span', { class: 'meter-name' },
           r.icon ? U.h('span', { html: NV.icon(r.icon) }) : null,
           U.h('span', { text: r.name }),
@@ -31,7 +31,7 @@
     var b = view.body;
 
     if (sum.index === null) {
-      b.appendChild(U.h('div', { class: 'empty' },
+      b.appendChild(U.h('div', { class: 'sheet empty' },
         U.h('p', { class: 'hand-note', text: 'Здесь появится ваш индекс защищённости' }),
         U.h('p', { text: 'Пройдите хотя бы одну ситуацию, а лучше все и блиц: индекс получится точнее.' }),
         NV.ui.button('К тренировке', 'btn-primary btn-wide', function () { NV.screens.map(); })));
@@ -42,21 +42,22 @@
     if (sum.complete) NV.store.finishAttempt(sum.index);
 
     /* --- индекс --- */
-    var hero = U.h('div', { class: 'idx ' + NV.ui.scoreCls(sum.index) },
-      U.h('div', { class: 'idx-num-wrap' },
-        U.h('span', { class: 'idx-num', text: String(sum.index) }),
-        U.h('span', { class: 'idx-of', text: 'из 100' })),
-      U.h('div', { class: 'idx-txt' },
-        U.h('span', { class: 'idx-label', text: 'Индекс защищённости' }),
-        U.h('b', { class: 'idx-level', text: sum.level.name }),
-        U.h('p', { text: sum.level.text })));
+    var hero = U.h('div', { class: 'sheet' },
+      U.h('div', { class: 'idx' },
+        U.h('div', { class: 'idx-num-wrap' },
+          U.h('span', { class: 'idx-num ' + NV.ui.scoreCls(sum.index), text: String(sum.index) }),
+          U.h('span', { class: 'idx-of', text: 'из 100' })),
+        U.h('div', { class: 'idx-txt' },
+          U.h('span', { class: 'idx-label', text: 'Индекс защищённости' }),
+          U.h('b', { class: 'idx-level', text: sum.level.name }),
+          U.h('p', { text: sum.level.text }))));
     b.appendChild(hero);
 
     if (!sum.complete) {
       var left = (sum.scenariosTotal - sum.scenariosDone) + (sum.blitz ? 0 : 1);
-      b.appendChild(U.h('div', { class: 'note-box' },
-        U.h('p', { text: 'Индекс предварительный: осталось пройти ' + left + ' ' + U.plural(left, 'задание', 'задания', 'заданий') + '.' }),
-        NV.ui.button('Продолжить тренировку', 'btn-quiet', function () { NV.screens.map(); })));
+      hero.appendChild(U.h('div', { class: 'note-box' },
+        U.h('p', { text: 'Это предварительный индекс: осталось пройти ' + left + ' ' + U.plural(left, 'задание', 'задания', 'заданий') + '.' }),
+        NV.ui.button('Продолжить', 'btn-quiet', function () { NV.screens.map(); })));
     }
 
     /* --- самооценка против результата --- */
@@ -120,7 +121,7 @@
       rl.appendChild(U.h('li', null,
         U.h('span', { class: 'rec-why', text: r.reason }),
         U.h('b', { text: r.title }),
-        U.h('p', { text: r.text })));
+        U.h('p', { html: U.rich(r.text) })));
     });
     b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Персональные рекомендации' }), rl));
 
@@ -133,7 +134,7 @@
           U.h('span', { class: 'end-dot', html: NV.icon(V.icon) }),
           U.h('span', null,
             U.h('small', { text: d.scnTitle }),
-            U.h('span', { class: 'sr-only', text: V.label + '. ' }),
+            U.h('span', { class: 'sr-only', text: NV.feedback.labelOf(d) + '. ' }),
             U.h('span', { text: d.text }))));
       });
       b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Решения, которые стоит пересмотреть' }), ml));

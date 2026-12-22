@@ -15,7 +15,7 @@
         var v = attrs[k];
         if (v === null || v === undefined || v === false) return;
         if (k === 'class') el.className = v;
-        else if (k === 'text') el.textContent = v;
+        else if (k === 'text') el.textContent = U.nbsp(v);
         else if (k === 'html') el.innerHTML = v;
         else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
         else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
@@ -30,7 +30,7 @@
   U.append = function (el, child) {
     if (child === null || child === undefined || child === false) return;
     if (Array.isArray(child)) { child.forEach(function (c) { U.append(el, c); }); return; }
-    if (typeof child === 'string' || typeof child === 'number') el.appendChild(document.createTextNode(String(child)));
+    if (typeof child === 'string' || typeof child === 'number') el.appendChild(document.createTextNode(U.nbsp(child)));
     else el.appendChild(child);
   };
 
@@ -42,13 +42,25 @@
 
   /**
    * Мини-разметка в текстах сценариев:
-   *   [фрагмент]{flag-id}  — фрагмент, который потом подсветит разбор
+   *   [фрагмент]{flag-id}  — фрагмент, который потом обведёт красная ручка
    *   **жирный**
    *   переносы строк — \n
    */
-  /** Неразрывные пробелы в числах, перед тире и знаками рубля и процента: «5 000 ₽» не разорвётся на две строки */
+  /**
+   * Неразрывные места: «5 000 ₽», «15 лет», «10-миллионный» и номер телефона
+   * не рвутся на две строки, тире и смайлик не начинают строку, а предлог
+   * из одной буквы не остаётся в её конце.
+   */
+  var LONE = /(^|[\s(«„\[])([авикосуя]) (?=\S)/gi;
+  var PHONE = /\+7 \((\d{3})\) (\d{3})-(\d\d)-(\d\d)/g;
   U.nbsp = function (text) {
-    return String(text || '').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0').replace(/ (₽|%)/g, '\u00A0$1').replace(/ ([—–]) /g, '\u00A0$1 ');
+    return String(text === undefined || text === null ? '' : text)
+      .replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0')
+      .replace(/(\d) (?=[а-яё])/gi, '$1\u00A0')
+      .replace(PHONE, '+7\u00A0($1)\u00A0$2-\u2060$3-\u2060$4')
+      .replace(/(\d)-(?=[а-яё])/gi, '$1-\u2060')
+      .replace(/ (₽|%|—|[\uD83C-\uD83E\u2600-\u27BF])/g, '\u00A0$1')
+      .replace(LONE, '$1$2\u00A0').replace(LONE, '$1$2\u00A0');
   };
 
   U.rich = function (text) {
@@ -163,7 +175,7 @@
     qr.make();
     var n = qr.getModuleCount(), path = '';
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
-    return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" role="img" aria-label="QR-код со ссылкой на тренажёр"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + path + '" fill="#17181C"/></svg>';
+    return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" role="img" aria-label="QR-код со ссылкой на тренажёр"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + path + '" fill="#1A2340"/></svg>';
   };
 
   NV.util = U;

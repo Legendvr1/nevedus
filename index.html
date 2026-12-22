@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>НеВедусь — тренажёр защиты от мошенников</title>
   <meta name="description" content="Интерактивный веб-симулятор: девятнадцать реалистичных ситуаций с мошенниками для школьников и взрослых, режим «Обычный день», разбор красных флагов и приёмов социальной инженерии, индекс защищённости и персональные рекомендации.">
-  <meta name="theme-color" content="#17181C">
+  <meta name="theme-color" content="#1A2340">
   <meta name="color-scheme" content="light">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/apps.css">
   <link rel="stylesheet" href="css/fakepages.css">
   <link rel="stylesheet" href="css/feedback.css">
+  <link rel="stylesheet" href="css/compact.css">
   <link rel="stylesheet" href="css/print.css" media="print">
 </head>
 <body>
@@ -52,6 +53,12 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="rotate" role="alert">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
+    <b>Поверните телефон вертикально</b>
+    <span>Тренажёр повторяет экран смартфона</span>
   </div>
 
   <noscript>
@@ -103,6 +110,7 @@
 
   <!-- Движок сценариев -->
   <script src="js/engine/content.js"></script>
+  <script src="js/engine/feed.js"></script>
   <script src="js/engine/marks.js"></script>
   <script src="js/engine/dock.js"></script>
   <script src="js/engine/feedback.js"></script>

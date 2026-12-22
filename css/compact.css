@@ -1,0 +1,70 @@
+/* ============================================================
+   Невысокие и узкие экраны: телефон с панелями браузера,
+   маленькие смартфоны. Подключается последним.
+   ============================================================ */
+
+/* ---------- Невысокий экран ----------
+   Место отдаётся репликам: шапки и панели ниже, кнопка отбоя меньше.
+   Размеры не зависят от состояния звонка, поэтому номер и здесь не прыгает. */
+
+@container (max-height: 690px) {
+  .chat-head { min-height: calc(var(--top-safe) + 52px); }
+  .chat-banner { gap: 2px; padding: 6px 12px 7px; }
+  .chat-listing { padding: 6px 14px; }
+  .chat-listing-img { width: 36px; height: 36px; font-size: 20px; }
+  .bubble { padding: 7px 12px 6px; font-size: 15px; }
+
+  .call-head {
+    display: grid; grid-template-columns: 1fr auto auto 1fr; justify-items: center; align-items: baseline;
+    padding: calc(var(--top-safe) + 12px) 12px 6px;
+  }
+  .call-head > * { grid-column: 1 / -1; }
+  .call-name { font-size: 25px; }
+  .call-head > .call-number { grid-column: 2; margin-top: 5px; font-size: 13px; }
+  .call-head > .call-label { grid-column: 3; margin-top: 5px; }
+  .call-label::before { content: "·"; margin: 0 6px; }
+  .call-status { margin-top: 1px; font-size: 14px; }
+  .call-av-wrap { margin-top: 28px; }
+  .call-av { width: 104px; height: 104px; font-size: 40px; }
+  .call-ringing { bottom: calc(var(--bottom-safe) + 22px); }
+  .call-cap { margin: 2px 10px 6px; }
+  .call-cap-h { display: none; }
+  .call-line { font-size: 15px; }
+  .call-controls { gap: 12px; padding: 2px 20px calc(var(--bottom-safe) + 8px); }
+  .call-hang { width: 88px; height: 46px; }
+  .call-grid { gap: 10px 26px; }
+  .call-grid b { width: 48px; height: 48px; }
+
+  .dock { padding: 10px 10px calc(var(--bottom-safe) + 10px); }
+  .dock-head { margin-bottom: 7px; }
+  .dock-opts { gap: 6px; }
+  .opt { padding: 9px 11px; font-size: 0.9rem; }
+  .dock.dock-slot { margin: 2px 10px 6px; padding: 8px; }
+  .dock-timer { display: flex; align-items: center; gap: 10px; margin: -2px 4px 7px; }
+  .dock-timer-track { flex: 1; }
+  .dock-timer-label { margin: 0; }
+
+  .fb-grip { padding: 8px 0 8px; }
+  .fb-stamp { font-size: 1.5rem; }
+  .fb-title { margin: 7px 0 4px; font-size: 1.05rem; }
+  .fb-actions { padding: 8px var(--side) calc(var(--bottom-safe) + 8px); }
+}
+
+/* Совсем низкий: варианты ответа прокручиваются, но не уходят за край */
+@container (max-height: 520px) {
+  .call-dock-slot { flex: 0 1 auto; min-height: 96px; overflow-y: auto; }
+  .dock:not(.dock-slot) { max-height: 74%; overflow-y: auto; }
+}
+
+/* Узкий экран: имя сайта в адресной строке важнее кнопок вокруг неё */
+@container (max-width: 385px) {
+  .br-plus { display: none; }
+  .br-addr { padding: 0 12px; }
+}
+@container (max-width: 345px) {
+  .br-home { display: none; }
+  .br-bar { padding-left: 10px; }
+  .br-host { font-size: 14px; }
+  .chat-tools .ic { margin: 11px 8px; }
+  .chat-who { gap: 9px; }
+}

@@ -10,6 +10,10 @@
  *  - нет ошибок JavaScript и сообщений об ошибках в консоли;
  *  - каждая ситуация доходит до концовки, а разбор появляется после каждого выбора;
  *  - элементы не вылезают за ширину экрана телефона;
+ *  - последнее сообщение видно над панелью выбора и над разбором;
+ *  - имя и номер в звонке не сдвигаются и не меняют размер;
+ *  - номера пометок не закрывают текст;
+ *  - каждый номер из разбора виден на экране или ждёт у его края со стрелкой;
  *  - итоговый индекс считается и показывается.
  * --part делит проверку пополам, чтобы половины можно было запустить одновременно:
  * 1 — первая половина ситуаций, 2 — вторая половина и все остальные разделы.
@@ -31,6 +35,31 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
 const problems = [];
 const log = (...a) => console.log(...a);
+
+/** Номера, которых нет ни на видимой части экрана, ни на кнопке у её края. Прокрутке даётся время остановиться */
+async function lostNumbers(page) {
+  const find = () => {
+    const bottom = document.querySelector('.fb-sheet').getBoundingClientRect().top;
+    const near = new Set([...document.querySelectorAll('.mk-go:not([hidden]) i')].map((i) => i.textContent));
+    const seen = new Set(), all = new Set();
+    document.querySelectorAll('.mk-num, .mk-inl').forEach((n) => {
+      if (n.closest('.app-hidden')) return;
+      all.add(n.textContent);
+      const r = n.getBoundingClientRect(), y = (r.top + r.bottom) / 2;
+      const feed = n.closest('.chat-scroll, .call-scroll, .br-scroll');
+      const top = feed ? feed.getBoundingClientRect().top : 0;
+      if (r.width && y > top - 10 && y < bottom + 2) seen.add(n.textContent);
+    });
+    return [...all].filter((n) => !seen.has(n) && !near.has(n)).join(', ');
+  };
+  let lost = '';
+  for (let i = 0; i < 12; i++) {
+    lost = await page.evaluate(find);
+    if (!lost) return '';
+    await page.waitForTimeout(150);
+  }
+  return lost;
+}
 
 async function shot(page, name) {
   if (!SHOTS) return;
@@ -63,6 +92,49 @@ async function checkOverflow(page, where) {
   if (bad.length) problems.push(where + ': выход за край экрана: ' + bad.join('; '));
 }
 
+/** Переписка сама прокручена к концу, номера пометок не лежат на тексте */
+async function checkFeed(page, where) {
+  await page.waitForTimeout(450); // лента доезжает плавно
+  const bad = await page.evaluate(() => {
+    const out = [];
+    const panel = document.querySelector('.fb-sheet.in:not(.out)') || document.querySelector('.dock.in:not(.out):not(.dock-slot)');
+    const feed = [...document.querySelectorAll('.chat-scroll, .call-scroll')].find((f) => !f.closest('.app-hidden'));
+    if (feed) {
+      const last = [...feed.querySelectorAll('.bubble, .call-line')].pop();
+      const edge = Math.min(feed.getBoundingClientRect().bottom, panel ? panel.getBoundingClientRect().top : Infinity);
+      const hid = last ? last.getBoundingClientRect().bottom - edge : 0;
+      if (hid > 2) out.push('последнее сообщение скрыто на ' + Math.round(hid) + ' px');
+    }
+    document.querySelectorAll('.mk-num').forEach((n) => {
+      const a = n.getBoundingClientRect();
+      const x = a.left + a.width / 2, y = a.top + a.height / 2;
+      if (!a.width || (panel && y > panel.getBoundingClientRect().top)) return;
+      const range = document.createRange();
+      const walk = document.createTreeWalker(document.querySelector('.scn-apps'), NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        const t = walk.currentNode;
+        if (!t.data.trim() || t.parentElement.closest('.app-hidden, .mk-layer, .dock, .fb-sheet, .br-host')) continue;
+        range.selectNodeContents(t);
+        // центр номера попал на строку текста
+        if ([...range.getClientRects()].some((r) => x > r.left && x < r.right && y > r.top + 2 && y < r.bottom - 2) &&
+          (document.elementsFromPoint(x, y).includes(t.parentElement))) out.push('номер ' + n.textContent + ' закрывает «' + t.data.trim().slice(0, 24) + '»');
+      }
+    });
+    return out;
+  });
+  if (bad.length) problems.push(where + ': ' + bad.join('; '));
+}
+
+/** Где и какого размера имя в звонке */
+function callHead(page) {
+  return page.evaluate(() => {
+    const c = [...document.querySelectorAll('.call')].find((x) => !x.classList.contains('app-hidden'));
+    if (!c) return null;
+    const n = c.querySelector('.call-name'), r = n.getBoundingClientRect();
+    return { who: n.textContent, x: Math.round(r.left), y: Math.round(r.top), size: getComputedStyle(n).fontSize };
+  });
+}
+
 /** Выбор варианта по стратегии */
 async function pickOption(page, policy) {
   return page.evaluate((policy) => {
@@ -84,6 +156,8 @@ async function pickOption(page, policy) {
 
 async function playScenario(page, id, policy, tag) {
   const t0 = Date.now();
+  // озвучка идёт в реальном времени, поэтому включена только в одном звонке
+  await page.evaluate((on) => NV.store.setting('voice', on), id === 'bank');
   await page.waitForSelector('.brief-title');
   if (tag) await shot(page, tag + '-' + id + '-0-briefing');
   await page.click('.brief .tv-cta .btn-primary');
@@ -94,6 +168,7 @@ async function playScenario(page, id, policy, tag) {
     await page.click('.ls-note');
   }
   let declined = false, fbCount = 0, decisions = 0, shotOpts = false;
+  const heads = {};
   for (let guard = 0; guard < 80; guard++) {
     const state = await (await page.waitForFunction(() => {
       if (document.querySelector('.end-stamp')) return 'end';
@@ -106,10 +181,15 @@ async function playScenario(page, id, policy, tag) {
     }, null, { timeout: 90000, polling: 120 })).jsonValue();
 
     if (state === 'end') break;
+    const head = await callHead(page);
+    if (head) {
+      const was = heads[head.who] || head;
+      if (Math.abs(was.x - head.x) > 2 || Math.abs(was.y - head.y) > 2 || was.size !== head.size) problems.push(id + ': номер в звонке сдвинулся: ' + JSON.stringify(was) + ' → ' + JSON.stringify(head));
+      heads[head.who] = head;
+    }
     if (state === 'ring') {
       if (tag && !declined) await shot(page, tag + '-' + id + '-ring');
-      const canDecline = await page.$('.call.is-ringing .call-decline:not(.off)');
-      if (policy === 'best' && !declined && canDecline) { declined = true; await canDecline.click(); }
+      if (policy === 'best' && !declined) { declined = true; await page.click('.call.is-ringing .call-decline'); }
       else await page.click('.call.is-ringing .call-accept');
       await page.waitForTimeout(150);
       continue;
@@ -135,6 +215,7 @@ async function playScenario(page, id, policy, tag) {
     }
     if (state === 'opts') {
       if (tag && !shotOpts) { shotOpts = true; await shot(page, tag + '-' + id + '-2-choice'); }
+      await checkFeed(page, id + ' выбор');
       const p = await pickOption(page, policy);
       await page.locator('.dock.in:not(.decided) .opt').nth(p.i).click();
       decisions++;
@@ -155,9 +236,12 @@ async function playScenario(page, id, policy, tag) {
       }
       // флаги из разбора должны быть найдены на экране
       const missing = await page.$$eval('.fb-flags li', (lis) => lis.length);
-      const marked = await page.$$eval('.mk-num', (els) => els.length);
+      const marked = await page.$$eval('.mk-num, .mk-inl', (els) => els.length);
       if (missing > 0 && marked === 0) problems.push(id + ': разбор с флагами, но на экране ничего не обведено');
+      const lost = await lostNumbers(page);
+      if (lost) problems.push(id + ': номер пометки не найти на экране: ' + lost);
       await checkOverflow(page, id + ' разбор');
+      await checkFeed(page, id + ' разбор');
       await page.click('.fb-next');
       await page.waitForFunction(() => !document.querySelector('.fb-sheet'), null, { timeout: 5000 });
       continue;
@@ -182,7 +266,7 @@ async function playBlitz(page, tag) {
     // правильный ответ на половину карточек, чтобы проверить оба исхода
     const scam = await page.evaluate(() => {
       const ctx = document.querySelector('.bz-ctx').textContent;
-      const c = NV.data.blitzList().find((x) => x.ctx === ctx);
+      const c = NV.data.blitzList().find((x) => NV.util.nbsp(x.ctx) === ctx);
       return c ? c.scam : null;
     });
     if (scam === null) problems.push('блиц: карточка не найдена по обстановке');
@@ -298,13 +382,14 @@ async function runSteps(page, device, tag) {
   await page.goto(URL + '#s/mom/' + other);
   await page.reload();
   await page.waitForSelector('.brief-title');
-  const t = await page.textContent('.brief-title');
+  const t = (await page.textContent('.brief-title')).replace(/\u00A0/g, ' ');
   const want = other === 'adult' ? 'Сын с чужого номера' : 'Мама с чужого номера';
   if (t.trim() !== want) problems.push(device.name + ': ссылка #s/mom/' + other + ' открыла «' + t + '»');
 }
 
 /** «Обычный день»: пройти день целиком, выбирая варианты наугад */
 async function playDay(page, tag) {
+  await page.evaluate(() => NV.store.setting('voice', false));
   await page.click('.map-day');
   await page.waitForSelector('.day-brief .tv-cta .btn-primary');
   if (tag) await shot(page, tag + '-day-0-brief');

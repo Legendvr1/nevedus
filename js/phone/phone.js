@@ -104,7 +104,7 @@
     var A = APPS[n.app] || APPS.messenger;
     var appName = n.appName || A.name;
     var time = n.time || 'сейчас';
-    var text = U.h('span', { class: 'nt-text', html: n.rich ? U.rich(n.text) : U.esc(U.plain(n.text)) });
+    var text = U.h('span', { class: 'nt-text', html: U.rich(n.rich ? n.text : U.plain(n.text)) });
     var exp = U.h('span', { class: 'nt-exp', 'aria-hidden': 'true', html: NV.icon('chevdown') });
     var el;
     if (A.conv) {
@@ -202,8 +202,21 @@
       }
       sy = null;
     });
-    return { el: view, notes: notes, time: timeEl, hint: hint };
+    /* в течение дня старые уведомления стареют: «2 ч» → «9 ч» */
+    function age(hours) {
+      U.$$('.ls-old .nt-time', notes).forEach(function (t, i) { t.textContent = '• ' + (parseInt(older[i].time, 10) + hours) + '\u00A0ч'; });
+    }
+    return { el: view, notes: notes, time: timeEl, hint: hint, age: age, shelf: shelf, old: U.$$('.ls-old', notes) };
   };
+
+  /** Не поместилось: сначала убираются значки под списком, потом самые старые уведомления */
+  function fit(ls) {
+    var over = function () { return ls.notes.scrollHeight > ls.notes.clientHeight + 1; };
+    ls.old.forEach(function (el) { ls.notes.appendChild(el); });
+    if (ls.shelf) ls.shelf.hidden = false;
+    if (ls.shelf && over()) ls.shelf.hidden = true;
+    for (var i = ls.old.length; i-- && over();) ls.old[i].remove();
+  }
 
   /**
    * Новое уведомление плавно опускается сверху, а старые
@@ -214,10 +227,12 @@
     var old = U.$$('.nt', ls.notes).concat(U.$$('.ls-shelf', ls.el));
     var before = old.map(function (el) { return el.getBoundingClientRect().top; });
     ls.notes.insertBefore(card, ls.notes.firstChild);
+    fit(ls);
     card.classList.add('in');
     if (M.off()) return;
     ls.notes.classList.add('moving'); // на время движения список не обрезает карточки
     old.forEach(function (el, i) {
+      if (!el.isConnected || el.hidden) return;
       var dy = before[i] - el.getBoundingClientRect().top;
       if (Math.abs(dy) > 1) M.run(el, [{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], Object.assign({ delay: i * 30 }, M.CALM));
     });
