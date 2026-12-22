@@ -25,14 +25,15 @@
   --a-surface: #F0F4F9;
 }
 .app-hidden { visibility: hidden; pointer-events: none; }
+.app-opening { z-index: 31; } /* раскрывается из уведомления поверх экрана блокировки */
 .app-enter { animation: app-in calc(.25s * var(--speed)) var(--ease-out) both; }
 @keyframes app-in { from { opacity: 0; transform: scale(.98); } }
 
 .app-ic { display: inline-grid; place-items: center; flex: none; border-radius: 50%; color: #fff; }
 .app-ic .ic { width: 58%; height: 58%; }
 
-.pop { animation: pop calc(.22s * var(--speed)) var(--ease-out) both; }
-@keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+.pop { animation: pop calc(.42s * var(--speed)) var(--ease-calm) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(14px); } }
 
 /* ---------- Уведомление (общая карточка, как в Android 14) ---------- */
 
@@ -85,8 +86,6 @@
 .ls-bg { position: absolute; inset: 0; z-index: 0; }
 .ls-wall { width: 100%; height: 100%; display: block; }
 .lockscreen > :not(.ls-bg) { position: relative; z-index: 1; }
-.lockscreen.unlock { animation: ls-out calc(.3s * var(--speed)) ease-in both; }
-@keyframes ls-out { to { opacity: 0; transform: scale(1.06); } }
 .ls-padlock { position: absolute !important; top: calc(var(--top-safe) + 6px); left: 50%; margin-left: -8px; opacity: .9; transition: opacity .2s; }
 .ls-padlock .ic { width: 16px; height: 16px; }
 .ls-head { padding: 0 14px; }
@@ -95,7 +94,8 @@
 .ls-weather { display: inline-flex; align-items: center; gap: 5px; }
 .ls-weather .ic { width: 18px; height: 18px; }
 .ls-notes { display: flex; flex-direction: column; gap: 3px; margin-top: 22px; overflow-y: auto; min-height: 0; flex: 0 1 auto; scrollbar-width: none; }
-.ls-notes > .nt { flex: none; border-radius: 8px; }
+.ls-notes.moving { overflow: visible; }
+.ls-notes > .nt { flex: none; border-radius: 8px; transition: border-radius calc(.4s * var(--speed)) var(--ease-calm); }
 .ls-notes > .nt:first-child { border-radius: 24px 24px 8px 8px; }
 .ls-notes > .nt:last-child { border-radius: 8px 8px 24px 24px; }
 .ls-notes > .nt:only-child { border-radius: 24px; }
@@ -103,11 +103,6 @@
 .ls-shelf { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
 .ls-shelf span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .9); color: #444746; }
 .ls-shelf .ic { width: 14px; height: 14px; }
-.ls-note {
-  opacity: 0; transform: translateY(-10px);
-  transition: opacity .3s, transform .4s var(--ease-out), background-color .15s;
-}
-.ls-note.in { opacity: 1; transform: none; }
 .ls-note:hover { background: #F2F4F7; }
 .ls-note.opening { background: #E8EEF7; }
 .ls-foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; padding: 12px 18px 0; }
@@ -120,9 +115,8 @@
 .ls-lock { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .ls-finger { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color .2s, color .2s; }
 .ls-finger .ic { width: 30px; height: 30px; opacity: .92; }
-.lockscreen.auth .ls-finger { background: rgba(255, 255, 255, .92); color: #1E6B3F; animation: ls-auth .38s ease-out; }
+.lockscreen.auth .ls-finger { background: rgba(255, 255, 255, .92); color: #1E6B3F; }
 .lockscreen.auth .ls-padlock { opacity: 0; }
-@keyframes ls-auth { 40% { transform: scale(1.12); } }
 .ls-hint { margin: 0; font-size: 13px; color: #fff; opacity: .9; text-align: center; }
 
 /* ---------- Всплывающее уведомление ---------- */
@@ -131,7 +125,7 @@
   position: absolute; z-index: 35; top: calc(var(--top-safe) + 4px); left: 8px; right: 8px; width: auto;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .18), 0 0 0 1px rgba(0, 0, 0, .06);
   transform: translateY(-130%);
-  transition: transform calc(.34s * var(--speed)) var(--ease-out);
+  transition: transform calc(.52s * var(--speed)) var(--ease-calm);
 }
 .banner.in { transform: none; }
 
@@ -307,7 +301,16 @@
 }
 .call-kind { font-size: 14px; color: #C4C7C5; margin-bottom: 14px; }
 .call.is-active .call-kind, .call.is-ended .call-kind { display: none; }
-.call-name { font-size: 32px; font-weight: 400; line-height: 1.2; transition: font-size .3s; }
+.call-name { position: relative; font-size: 32px; font-weight: 400; line-height: 1.2; transition: font-size .3s; }
+/* отбой: имя перечёркнуто сразу, экран свободен через полсекунды */
+.call-strike {
+  position: absolute; left: -8px; top: 0; width: calc(100% + 16px); height: 100%;
+  overflow: visible; pointer-events: none;
+  fill: none; stroke: #FF5D72; stroke-width: 4; stroke-linecap: round;
+  animation: strike calc(.14s * var(--speed)) ease-out both;
+}
+.call-strike path { vector-effect: non-scaling-stroke; }
+@keyframes strike { from { clip-path: inset(-20% 104% -20% -4%); } to { clip-path: inset(-20% -4% -20% -4%); } }
 .call.is-active .call-name, .call.is-ended .call-name { font-size: 24px; }
 .call-number { font-size: 15px; color: #C4C7C5; margin-top: 4px; }
 .call-label { font-size: 13px; color: #C4C7C5; margin-top: 2px; }
@@ -359,6 +362,8 @@
 
 .call-notices { position: absolute; z-index: 5; top: calc(var(--top-safe) + 4px); left: 8px; right: 8px; }
 .call-sms { box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.call-sms.pop { animation: note-down calc(.52s * var(--speed)) var(--ease-calm) both; }
+@keyframes note-down { from { transform: translateY(-130%); } }
 
 .call-cap {
   display: none; flex-direction: column;

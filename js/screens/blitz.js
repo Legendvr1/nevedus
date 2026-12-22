@@ -131,7 +131,7 @@
       NV.store.recordBlitz({ correct: correct, total: cards.length, answers: answers, ms: Date.now() - t0, at: Date.now() });
       b.innerHTML = '';
       counter.textContent = '';
-      b.appendChild(U.h('div', { class: 'bz-final' },
+      b.appendChild(U.h('div', { class: 'bz-final ' + NV.ui.scoreCls(100 * correct / cards.length) },
         U.h('span', { class: 'bz-final-n', text: correct + ' из ' + cards.length }),
         U.h('span', { class: 'bz-final-t', text: correct >= 10 ? 'Зоркий глаз: детали вас не обманут' : correct >= 7 ? 'Хорошо, но пара уловок проскочила' : 'Детали ускользают, а мошенники на это рассчитывают' })));
       var wrong = answers.filter(function (a) { return !a.ok; });
@@ -148,7 +148,7 @@
       }
       var nx = NV.screens.nextScenario();
       b.appendChild(nx
-        ? NV.ui.button('Продолжить: ' + nx.title, 'btn-primary btn-wide', function () { NV.engine.start(nx.id); })
+        ? NV.ui.button('Продолжить тренировку', 'btn-primary btn-wide', function () { NV.engine.start(nx.id); })
         : NV.ui.button('Смотреть итоги', 'btn-primary btn-wide', function () { NV.screens.results(); }));
       b.appendChild(NV.ui.button('К списку', 'btn-quiet btn-wide', function () { NV.screens.map(); }));
     }

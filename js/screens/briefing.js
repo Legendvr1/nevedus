@@ -39,42 +39,39 @@
   };
 
   var KIND = {
-    win: { stamp: 'Атака отражена', cls: 'win', icon: 'shield' },
-    partial: { stamp: 'Обошлось, но было близко', cls: 'partial', icon: 'alert' },
-    loss: { stamp: 'Вас обманули', cls: 'loss', icon: 'shieldx' }
+    win: { stamp: 'Атака отражена', cls: 'win' },
+    partial: { stamp: 'Обошлось, но было близко', cls: 'partial' },
+    loss: { stamp: 'Вас обманули', cls: 'loss' }
   };
 
   /** Итог ситуации */
   NV.screens.ending = function (sc, result) {
     var e = sc.endings[result.ending];
     var K = KIND[e.kind] || KIND.partial;
-    var view = NV.ui.page({ back: function () { NV.screens.map(); }, backLabel: 'К списку', cls: 'ending' });
+    var view = NV.ui.page({ back: function () { NV.screens.map(); }, backLabel: 'К списку', cls: 'ending ' + K.cls });
     var b = view.body;
 
-    b.appendChild(U.h('div', { class: 'end-stamp ' + K.cls, html: NV.icon(K.icon) + '<span>' + K.stamp + '</span>' }));
-    b.appendChild(U.h('h1', { class: 'end-title', text: e.title }));
+    b.appendChild(U.h('h1', { class: 'end-stamp' + (K.stamp.length > 18 ? ' long' : ''), text: K.stamp }));
+    b.appendChild(U.h('p', { class: 'end-score' },
+      U.h('span', { class: 'end-score-n', text: String(result.score) }),
+      U.h('span', { class: 'end-score-t', text: U.plural(result.score, 'балл', 'балла', 'баллов') + ' из 100' })));
+    b.appendChild(U.h('h2', { class: 'end-title', text: e.title }));
     b.appendChild(U.h('p', { class: 'end-text', html: U.rich(e.text) }));
-    if (e.money) b.appendChild(U.h('p', { class: 'end-money ' + K.cls, text: e.money }));
+    if (e.money) b.appendChild(U.h('p', { class: 'end-money', text: e.money }));
 
-    var sc100 = result.score;
-    b.appendChild(U.h('div', { class: 'end-score' },
-      U.h('span', { class: 'end-score-n ' + NV.ui.scoreCls(sc100), text: String(sc100) }),
-      U.h('span', { class: 'end-score-t' },
-        U.h('b', { text: 'баллов из 100' }),
-        U.h('span', { text: 'за решения в этой ситуации' }))));
 
     /* решения */
     var ul = U.h('ul', { class: 'end-decisions' });
-    result.decisions.forEach(function (d) {
+    result.decisions.forEach(function (d, i) {
       var V = NV.feedback.VERDICT[d.v];
       ul.appendChild(U.h('li', { class: 'v-' + V.cls },
-        U.h('span', { class: 'end-dot', html: NV.icon(V.icon) }),
+        U.h('span', { class: 'end-dot', style: '--i:' + Math.min(i, 8), html: NV.icon(V.icon) }),
         U.h('span', null, U.h('span', { class: 'end-d-text', text: d.text }), U.h('small', { text: V.label }))));
     });
     b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Ваши решения' }), ul));
 
     /* после ошибки — безопасный путь по этой же ситуации */
-    if ((e.kind !== 'win' || sc100 < 80) && NV.screens.rightPathBlock) {
+    if ((e.kind !== 'win' || result.score < 80) && NV.screens.rightPathBlock) {
       var rp = NV.screens.rightPathBlock(sc);
       if (rp) b.appendChild(rp);
     }
@@ -94,15 +91,16 @@
 
     /* действия */
     var nx = NV.screens.nextScenario();
-    var actions = U.h('div', { class: 'end-actions' });
-    if (nx) actions.appendChild(NV.ui.button('Следующая: ' + NV.data.view(nx).title, 'btn-primary btn-wide', function () { NV.engine.start(nx.id); }));
+    var actions = U.h('div', { class: 'tv-cta end-actions' }), more = U.h('div', { class: 'end-more' });
+    if (nx) actions.appendChild(NV.ui.button('Следующая ситуация', 'btn-primary btn-wide', function () { NV.engine.start(nx.id); }));
     else if (!NV.store.get().blitz) actions.appendChild(NV.ui.button('Перейти к блицу', 'btn-primary btn-wide', function () { NV.screens.blitz(); }));
     else actions.appendChild(NV.ui.button('Смотреть итоги', 'btn-primary btn-wide', function () { NV.screens.results(); }));
-    actions.appendChild(NV.ui.button('Пройти эту ситуацию ещё раз', 'btn-quiet btn-wide', function () { NV.engine.start(sc.id); }, 'refresh'));
-    actions.appendChild(NV.ui.button('Проверь родных: отправить эту ситуацию', 'btn-quiet btn-wide', function () { NV.screens.share(sc.id); }, 'share'));
-    b.appendChild(actions);
+    more.appendChild(NV.ui.button('Пройти ещё раз', 'btn-quiet btn-wide', function () { NV.engine.start(sc.id); }, 'refresh'));
+    more.appendChild(NV.ui.button('Отправить родным', 'btn-quiet btn-wide', function () { NV.screens.share(sc.id); }, 'share'));
+    b.appendChild(more);
+    view.appendChild(actions);
 
-    NV.ui.mount(view, 'forward');
+    NV.ui.mount(view, 'flood');
     if (e.kind === 'win') NV.audio.good(); else if (e.kind === 'loss') NV.audio.bad();
   };
 })(window.NV = window.NV || {});

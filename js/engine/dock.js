@@ -71,7 +71,7 @@
           var total = sec;
           var draw = function () {
             label.textContent = left > 0 ? (opts.timerLabel || 'Собеседник ждёт ответа: {n} с').replace('{n}', left) : 'Время вышло, но решать всё равно вам';
-            bar.style.transform = 'scaleX(' + Math.max(0, left / total) + ')';
+            bar.style.setProperty('--left', Math.max(0, left / total).toFixed(3));
             timerEl.classList.toggle('low', left <= 5 && left > 0);
           };
           draw();
@@ -125,6 +125,7 @@
           if (tId) clearInterval(tId);
           document.removeEventListener('keydown', onKey);
           if (opts.hangButton) opts.hangButton.removeEventListener('click', onHang);
+          if (btn) NV.motion.from(btn);
           dock.classList.add('decided');
           buttons.forEach(function (b) { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
           if (btn) btn.classList.add('chosen');
@@ -135,7 +136,7 @@
             setTimeout(function () { dock.remove(); }, 260);
             releaseSpace();
             resolve({ option: o, ms: ms, timeouts: timeouts });
-          }, U.reducedMotion() ? 60 : 380);
+          }, U.reducedMotion() ? 60 : 160);
         }
       });
     }

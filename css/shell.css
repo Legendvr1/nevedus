@@ -15,10 +15,6 @@ body {
   line-height: 1.45;
   color: var(--ink);
   background-color: var(--desk);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 22px 22px;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
@@ -34,9 +30,8 @@ img, svg { display: block; }
 
 :focus { outline: none; }
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 .sr-only {
@@ -59,41 +54,29 @@ img, svg { display: block; }
 
 @media (min-width: 1040px) and (min-height: 620px) {
   .desk {
-    grid-template-columns: 300px auto;
+    grid-template-columns: 320px auto;
     justify-content: center;
     column-gap: 72px;
   }
   .desk-note {
     display: block;
     align-self: center;
-    max-width: 300px;
+    max-width: 320px;
   }
 }
 
 .desk-brand {
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 2.25rem;
+  font-weight: 700;
+  font-size: 3.6rem;
   line-height: 1;
-  letter-spacing: -0.02em;
-  margin: 0 0 18px;
-  color: var(--ink);
+  letter-spacing: -0.055em;
+  margin: 0 0 20px -3px;
 }
-.desk-brand::after {
-  /* штрих красной ручкой под названием */
-  content: "";
-  display: block;
-  width: 168px;
-  height: 10px;
-  margin-top: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 10'%3E%3Cpath d='M2 7 C 40 2, 90 3, 166 5' fill='none' stroke='%23D61F3C' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
-}
-.desk-lead { font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); margin: 0 0 28px; }
+.desk-lead { font-size: 1.125rem; line-height: 1.5; margin: 0 0 32px; }
 .desk-qr { display: flex; gap: 16px; align-items: center; margin-bottom: 28px; }
 .desk-qr-code {
-  width: 112px; height: 112px; flex: none;
-  background: #fff; padding: 8px; border-radius: 10px;
-  box-shadow: 0 1px 0 var(--rule), 0 8px 24px -14px rgba(26, 35, 64, .45);
+  width: 124px; height: 124px; flex: none;
+  background: #fff; padding: 10px; border-radius: 24px;
 }
 .desk-qr-code svg { width: 100%; height: 100%; }
 .desk-qr p { margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
@@ -124,7 +107,7 @@ img, svg { display: block; }
   box-shadow:
     0 0 0 1px #3B3D42 inset,
     0 0 0 3px #111214 inset,
-    0 30px 60px -30px rgba(16, 22, 46, .5);
+    0 30px 60px -30px rgba(0, 0, 0, .45);
 }
 /* кнопки питания и громкости — обе справа, как у Android */
 .device-body::before, .device-body::after {
@@ -157,10 +140,10 @@ img, svg { display: block; }
 .tb-btn {
   display: inline-flex; align-items: center; gap: 4px; flex: none;
   height: 34px; padding: 0 12px 0 9px; border: 0; border-radius: 17px;
-  background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule);
+  background: var(--card); color: var(--ink);
   font-size: 13px; font-weight: 600;
 }
-.tb-btn:hover { box-shadow: inset 0 0 0 1px #AEBBD6; }
+@media (hover: hover) { .tb-btn:hover { box-shadow: inset 0 0 0 2px var(--ink); } }
 .tb-btn .ic { width: 16px; height: 16px; }
 
 /* ---------- Статус-бар Android (только в рамке) ---------- */
@@ -197,6 +180,17 @@ img, svg { display: block; }
 }
 .screen[data-sb="light"] .nav-pill, .screen[data-sb="lock"] .nav-pill { --pill-color: rgba(255, 255, 255, .7); }
 
+/* ---------- Запуск ----------
+   На мгновение виден рабочий стол со значком, из которого раскрывается приложение. */
+
+.launch {
+  position: absolute; inset: 0; z-index: 0;
+  display: grid; place-items: center;
+  --w0: #4A6A83; --w1: #557892; --w2: #3F617B; --w3: #33536B; --w4: #2A465C;
+}
+.launch .ls-wall { position: absolute; inset: 0; }
+.launch-ic { position: relative; width: 76px; height: 76px; }
+
 /* ---------- Слои ---------- */
 
 .stage { position: absolute; inset: 0; z-index: 1; }
@@ -208,12 +202,15 @@ img, svg { display: block; }
   --top-safe: 32px;   /* место под статус-бар */
   --bottom-safe: 18px;/* место под полоску жестов */
 }
-.view.enter { animation: view-in calc(.32s * var(--speed)) var(--ease-out) both; }
-.view.enter-back { animation: view-in-back calc(.32s * var(--speed)) var(--ease-out) both; }
+.view.enter { animation: view-in calc(.26s * var(--speed)) var(--ease-out) both; }
+.view.enter-back { animation: view-in-back calc(.26s * var(--speed)) var(--ease-out) both; }
 .view.leave { animation: view-out calc(.22s * var(--speed)) ease-in both; pointer-events: none; }
-@keyframes view-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
-@keyframes view-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes view-in { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+@keyframes view-in-back { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
 @keyframes view-out { to { opacity: 0; } }
+/* цвет оценки заливает экран поверх прежнего */
+.view.flood { z-index: 2; }
+.view.under { pointer-events: none; }
 
 .overlay { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
 .overlay > * { pointer-events: auto; }
@@ -226,9 +223,8 @@ img, svg { display: block; }
 .toast {
   max-width: 100%;
   background: var(--ink); color: #fff;
-  border-radius: 14px; padding: 10px 14px;
-  font-size: var(--t-sm); line-height: 1.35;
-  box-shadow: 0 10px 30px -12px rgba(10, 14, 30, .6);
+  border-radius: 24px; padding: 13px 20px;
+  font-size: 0.94rem; font-weight: 600; line-height: 1.3;
   animation: toast-in calc(.25s * var(--speed)) var(--ease-out) both;
   display: flex; gap: 10px; align-items: center;
 }

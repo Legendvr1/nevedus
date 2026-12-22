@@ -1,6 +1,6 @@
 /*
  * Режим «Найди подвох»: пользователь сам нажимает на подозрительные
- * элементы страницы. Найденные обводятся красной ручкой,
+ * элементы страницы. Найденные подсвечиваются,
  * пропущенные в конце показываются пунктиром.
  */
 (function (NV) {
@@ -96,7 +96,7 @@
             if (found.indexOf(t.id) !== -1) return;
             var el = p.root.querySelector('[data-hunt="' + t.id + '"]');
             n++;
-            if (el) { NV.marks.mark(el, n, { dashed: true, delay: 150 }); markedEls.push(el); }
+            if (el) { NV.marks.mark(el, n, { dashed: true }); markedEls.push(el); }
           });
           var list = found.map(function (id) { return byId[id]; })
             .concat(def.targets.filter(function (t) { return found.indexOf(t.id) === -1; }))

@@ -70,6 +70,17 @@
 
       function scrollDown() { scroller.scrollTop = scroller.scrollHeight; }
 
+      /* Номер перечёркнут одним росчерком: по линии на каждую строку имени */
+      function strike() {
+        var lines = Math.max(1, Math.round(nameEl.offsetHeight / (parseFloat(window.getComputedStyle(nameEl).lineHeight) || 30)));
+        var p = '';
+        for (var i = 0; i < lines; i++) {
+          var y = 100 * (i + 0.5) / lines, d = 14 / lines;
+          p += '<path d="M0 ' + (y + d) + 'C28 ' + (y - d) + ' 66 ' + (y + d * 0.8) + ' 100 ' + (y - d) + '"/>';
+        }
+        nameEl.insertAdjacentHTML('beforeend', '<svg class="call-strike" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + p + '</svg>');
+      }
+
       function startTimer() {
         if (timer) return;
         status.textContent = '00:00';
@@ -87,6 +98,7 @@
         ring: function (canDecline, again) {
           return new Promise(function (resolve) {
             root.classList.add('is-ringing');
+            U.$$('.call-strike', root).forEach(function (x) { x.remove(); });
             ringing.hidden = false; controls.hidden = true;
             status.textContent = again ? 'Звонит снова' : '';
             decline.disabled = canDecline === false;
@@ -164,6 +176,7 @@
         missed: function () {
           root.classList.remove('is-ringing');
           status.textContent = 'Вызов отклонён';
+          strike();
         },
         add: async function (item) {
           var speed = ctx.speed();
@@ -206,7 +219,8 @@
           root.classList.add('is-ended');
           status.textContent = (label || 'Вызов завершён') + (seconds ? ', ' + U.fmtCallTime(seconds) : '');
           hang.disabled = true;
-          await ctx.sleep(700 * ctx.speed());
+          strike();
+          await ctx.sleep(420 * ctx.speed());
         },
         destroy: function () {
           if (timer) clearInterval(timer);

@@ -99,7 +99,7 @@
         bar(i);
         var it = items[i];
         ls.el.hidden = false;
-        ls.el.classList.remove('unlock', 'auth');
+        ls.el.classList.remove('auth');
         ls.hint.textContent = 'Проведите вверх, чтобы открыть';
         var hour = Math.floor(it.min / 60);
         ls.el.classList.toggle('ls-night', hour < 7 || hour >= 18);
@@ -159,29 +159,25 @@
   /** Сообщение: уведомление на экране блокировки → переписка → выбор */
   async function playChat(run, it, ls) {
     var first = it.msgs[0];
-    var card = NV.phone.noteCard('button', { app: it.app, from: it.from, text: first.text, time: 'сейчас' }, 'ls-note');
+    var card = NV.phone.noteCard('button', { app: it.app, from: it.from, text: first.text, time: 'сейчас', contact: it.chat && it.chat.contact }, 'ls-note');
     card.setAttribute('aria-label', 'Открыть уведомление: ' + it.from);
-    ls.notes.insertBefore(card, ls.notes.firstChild);
-    await run.sleep(60);
-    card.classList.add('in');
+    NV.phone.arrive(ls, card);
     if (it.app === 'sms' || it.app === 'bank' || it.app === 'delivery') NV.audio.sms(); else NV.audio.ping();
     NV.audio.vibrate([120]);
     setTimeout(function () { if (!run.dead) card.focus({ preventScroll: true }); }, 300);
     await new Promise(function (resolve) { card.addEventListener('click', resolve, { once: true }); });
     run.check();
-    card.classList.add('opening');
     NV.audio.unlock();
-    await NV.phone.unlockAnim(ls);
-    await hideLock(run, ls);
-    card.remove();
-
-    var cfg = Object.assign({ type: 'chat', clock: NV.phone.now() }, it.chat);
-    var app = NV.apps.chat.mount(run.appsEl, cfg, run);
-    run.apps[it.id] = app;
-    app.el.classList.add('app-enter');
-    NV.phone.setStatusBar(app.sb);
+    var app;
+    await NV.phone.openCard(ls, card, function () {
+      app = NV.apps.chat.mount(run.appsEl, Object.assign({ type: 'chat', clock: NV.phone.now() }, it.chat), run);
+      run.apps[it.id] = app;
+      NV.phone.setStatusBar(app.sb);
+      return app;
+    }, function () { ls.el.hidden = true; card.remove(); });
+    run.check();
     for (var k = 0; k < it.msgs.length; k++) {
-      await app.add(Object.assign({ delay: k ? 300 : 120, typing: k ? undefined : 0, time: NV.phone.now() }, it.msgs[k]));
+      await app.add(Object.assign({ delay: k ? 300 : 0, typing: k ? undefined : 0, time: NV.phone.now() }, it.msgs[k]));
       run.check();
     }
     var o = await ask(run, app, it);
@@ -220,12 +216,6 @@
     return outcome(it, o);
   }
 
-  async function hideLock(run, ls) {
-    ls.el.classList.add('unlock');
-    await run.sleep(U.reducedMotion() ? 0 : 300);
-    ls.el.hidden = true;
-  }
-
   async function ask(run, app, it) {
     var options = it.options.map(function (o) { return Object.assign({ text: o.t }, o); });
     var asked = await NV.dock.ask({
@@ -247,26 +237,23 @@
 
   /** Итог дня */
   function summary(r) {
-    var view = NV.ui.page({ back: function () { NV.screens.map(); }, backLabel: 'К списку', cls: 'ending day-end' });
-    var b = view.body;
     var kind = r.caught === r.scams ? (r.calm === r.normals ? 'win' : 'partial') : 'loss';
-    var STAMP = { win: ['День прошёл спокойно', 'shield'], partial: ['Обман не прошёл, но было лишнее беспокойство', 'alert'], loss: ['Одна из ловушек сработала', 'shieldx'] };
-    b.appendChild(U.h('div', { class: 'end-stamp ' + kind, html: NV.icon(STAMP[kind][1]) + '<span>' + STAMP[kind][0] + '</span>' }));
-    b.appendChild(U.h('h1', { class: 'end-title', text: 'Итоги дня' }));
-    b.appendChild(U.h('div', { class: 'end-score' },
-      U.h('span', { class: 'end-score-n ' + NV.ui.scoreCls(r.score), text: String(r.score) }),
-      U.h('span', { class: 'end-score-t' },
-        U.h('b', { text: 'баллов из 100' }),
-        U.h('span', { text: 'за все решения этого дня' }))));
+    var view = NV.ui.page({ back: function () { NV.screens.map(); }, backLabel: 'К списку', cls: 'ending day-end ' + kind });
+    var b = view.body;
+    var STAMP = { win: 'День прошёл спокойно', partial: 'Обман не прошёл, но было лишнее беспокойство', loss: 'Одна из ловушек сработала' };
+    b.appendChild(U.h('h1', { class: 'end-stamp long', text: STAMP[kind] }));
+    b.appendChild(U.h('p', { class: 'end-score' },
+      U.h('span', { class: 'end-score-n', text: String(r.score) }),
+      U.h('span', { class: 'end-score-t', text: U.plural(r.score, 'балл', 'балла', 'баллов') + ' из 100' })));
     b.appendChild(U.h('div', { class: 'day-tally' },
       U.h('p', null, U.h('b', { text: r.caught + ' из ' + r.scams }), ' ' + U.plural(r.scams, 'ловушку', 'ловушки', 'ловушек') + ' вы заметили'),
       U.h('p', null, U.h('b', { text: r.calm + ' из ' + r.normals }), ' обычных сообщений обработали спокойно')));
 
     var ul = U.h('ul', { class: 'end-decisions' });
-    r.items.forEach(function (d) {
+    r.items.forEach(function (d, i) {
       var V = NV.feedback.VERDICT[d.v];
       ul.appendChild(U.h('li', { class: 'v-' + V.cls },
-        U.h('span', { class: 'end-dot', html: NV.icon(V.icon) }),
+        U.h('span', { class: 'end-dot', style: '--i:' + Math.min(i, 8), html: NV.icon(V.icon) }),
         U.h('span', null,
           U.h('span', { class: 'end-d-text', text: d.from + ': ' + d.text }),
           U.h('small', { text: (d.scam ? 'Ловушка' : 'Обычное') + '. ' + (d.alarm ? 'Лишняя тревога' : V.label) }))));
@@ -276,11 +263,12 @@
       U.h('span', { class: 'rule-label', text: 'Главное правило' }),
       U.h('p', { text: 'Насторожиться стоит, когда в сообщении торопят, пугают или обещают выгоду и при этом просят деньги, код, данные карты или переход по ссылке. Остальное — просто жизнь.' })));
 
-    var actions = U.h('div', { class: 'end-actions' });
+    var actions = U.h('div', { class: 'tv-cta end-actions' }), more = U.h('div', { class: 'end-more' });
     actions.appendChild(NV.ui.button('Ещё один день', 'btn-primary btn-wide', function () { play(); }, 'refresh'));
-    actions.appendChild(NV.ui.button('К списку ситуаций', 'btn-quiet btn-wide', function () { NV.screens.map(); }));
-    b.appendChild(actions);
-    NV.ui.mount(view, 'forward');
+    more.appendChild(NV.ui.button('К списку ситуаций', 'btn-quiet btn-wide', function () { NV.screens.map(); }));
+    b.appendChild(more);
+    view.appendChild(actions);
+    NV.ui.mount(view, 'flood');
     if (kind === 'win') NV.audio.good(); else if (kind === 'loss') NV.audio.bad();
   }
 

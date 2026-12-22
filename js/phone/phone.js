@@ -79,9 +79,15 @@
     bar.hidden = false;
   };
 
-  /* Аватар отправителя: инициалы или силуэт для номера телефона */
-  function avatar(from, size) {
+  /* Аватар отправителя: такой же, как в самой переписке (contact), иначе инициалы
+     или силуэт для номера телефона */
+  function avatar(from, size, contact) {
     var name = U.plain(from || '');
+    var c = contact && contact.name && contact.name.split(' ')[0] === name.split(' ')[0] ? contact : null;
+    if (c) {
+      return '<span class="nt-face" style="background:' + (c.color || U.avatarColor(c.name)) + ';width:' + size + 'px;height:' + size + 'px">' +
+        (c.icon ? NV.icon(c.icon) : '<b>' + U.esc(c.initials || U.initials(c.name)) + '</b>') + '</span>';
+    }
     var isNum = /^[+\d(]/.test(name);
     var letters = isNum ? '' : name.replace(/[«»"]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
     var bg = isNum ? '#8E918F' : U.avatarColor(name);
@@ -103,7 +109,7 @@
     var el;
     if (A.conv) {
       el = U.h(tag, { class: 'nt nt-conv ' + (cls || '') },
-        U.h('span', { class: 'nt-av', 'aria-hidden': 'true', html: avatar(n.from, 40) + '<span class="nt-badge">' + P.appIcon(n.app, 18) + '</span>' }),
+        U.h('span', { class: 'nt-av', 'aria-hidden': 'true', html: avatar(n.from, 40, n.contact) + '<span class="nt-badge">' + P.appIcon(n.app, 18) + '</span>' }),
         U.h('span', { class: 'nt-main' },
           U.h('span', { class: 'nt-top' },
             U.h('span', { class: 'nt-from', text: n.from }),
@@ -149,6 +155,8 @@
     '<path fill="var(--w3)" d="M0 690C80 650 140 640 210 672S330 730 390 700V844H0Z"/>' +
     '<path fill="var(--w4)" d="M0 772C90 742 170 736 250 760S350 792 390 780V844H0Z"/>' +
     '</svg>';
+
+  P.WALL = WALL;
 
   /**
    * Экран блокировки. o = { clock, date, older: false — без старых
@@ -197,44 +205,77 @@
     return { el: view, notes: notes, time: timeEl, hint: hint };
   };
 
-  /** Разблокировка отпечатком после нажатия на уведомление */
-  P.unlockAnim = function (ls) {
-    return new Promise(function (resolve) {
-      if (U.reducedMotion()) { resolve(); return; }
-      ls.el.classList.add('auth');
-      ls.hint.textContent = 'Разблокировано';
-      setTimeout(resolve, 380);
+  /**
+   * Новое уведомление плавно опускается сверху, а старые
+   * уступают ему место: без рывка и без отдачи.
+   */
+  P.arrive = function (ls, card) {
+    var M = NV.motion;
+    var old = U.$$('.nt', ls.notes).concat(U.$$('.ls-shelf', ls.el));
+    var before = old.map(function (el) { return el.getBoundingClientRect().top; });
+    ls.notes.insertBefore(card, ls.notes.firstChild);
+    card.classList.add('in');
+    if (M.off()) return;
+    ls.notes.classList.add('moving'); // на время движения список не обрезает карточки
+    old.forEach(function (el, i) {
+      var dy = before[i] - el.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) M.run(el, [{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], Object.assign({ delay: i * 30 }, M.CALM));
     });
+    M.run(card, [
+      { opacity: 0, transform: 'translateY(-46px) scale(.97)' },
+      { opacity: 1, transform: 'none' }
+    ], Object.assign({ delay: 40 }, M.CALM)).then(function () { ls.notes.classList.remove('moving'); });
+  };
+
+  /**
+   * Нажали на уведомление: карточка сама раскрывается в приложение.
+   * open() создаёт приложение и возвращает его, after() убирает экран блокировки.
+   * Promise выполняется почти сразу: переписка наполняется, пока карточка растёт.
+   */
+  P.openCard = function (ls, card, open, after) {
+    var M = NV.motion;
+    var r = card.getBoundingClientRect();
+    card.classList.add('opening');
+    ls.el.classList.add('auth');
+    ls.hint.textContent = 'Разблокировано';
+    var app = open();
+    if (M.off()) { after(); return Promise.resolve(); }
+    var el = app.el, H = el.getBoundingClientRect();
+    var from = [r.top - H.top, H.right - r.right, H.bottom - r.bottom, r.left - H.left].map(function (v) { return Math.max(0, Math.round(v)) + 'px'; }).join(' ');
+    var t = { easing: M.CALM.easing, duration: 460 };
+    el.classList.add('app-opening');
+    M.run(ls.el, [{ transform: 'none' }, { transform: 'scale(.96)' }], t);
+    M.run(el, [
+      { opacity: 0, clipPath: 'inset(' + from + ' round 24px)' },
+      { opacity: 1, offset: 0.2 },
+      { opacity: 1, clipPath: 'inset(0px 0px 0px 0px round 0px)' }
+    ], t).then(function () { el.classList.remove('app-opening'); after(); });
+    return U.sleep(120);
   };
 
   /**
    * Экран блокировки с уведомлением. Возвращает Promise,
    * который выполняется, когда пользователь откроет уведомление.
-   * n = { app, from, text, time, clock }
+   * n = { app, from, text, time, clock, contact }, open() — создать приложение, в которое оно ведёт
    */
-  P.lockscreen = function (host, n) {
+  P.lockscreen = function (host, n, open) {
     return new Promise(function (resolve) {
       P.setStatusBar('lock');
       if (n.clock) P.setClock(n.clock);
       var ls = P.lockView({ clock: n.clock, date: n.date });
       var card = noteCard('button', n, 'ls-note');
       card.setAttribute('aria-label', 'Открыть уведомление: ' + U.plain(n.from));
-      ls.notes.insertBefore(card, ls.notes.firstChild);
       host.appendChild(ls.el);
       setTimeout(function () {
-        card.classList.add('in');
+        P.arrive(ls, card);
+        card.focus({ preventScroll: true });
         if (n.app === 'sms') NV.audio.sms(); else NV.audio.ping();
         NV.audio.vibrate([150]);
-      }, 450 * (U.reducedMotion() ? 0 : 1));
+      }, 380 * (U.reducedMotion() ? 0 : 1));
       card.addEventListener('click', function () {
-        card.classList.add('opening');
         NV.audio.unlock();
-        P.unlockAnim(ls).then(function () {
-          ls.el.classList.add('unlock');
-          setTimeout(function () { ls.el.remove(); P.setStatusBar('dark'); resolve(); }, U.reducedMotion() ? 0 : 300);
-        });
+        P.openCard(ls, card, open, function () { ls.el.remove(); }).then(resolve);
       }, { once: true });
-      setTimeout(function () { card.focus({ preventScroll: true }); }, 500);
     });
   };
 
@@ -249,7 +290,7 @@
     host.appendChild(el);
     if (n.app === 'sms') NV.audio.sms(); else NV.audio.ping();
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('in'); }); });
-    if (!n.persist) setTimeout(function () { el.classList.remove('in'); setTimeout(function () { el.remove(); }, 400); }, 4200);
+    if (!n.persist) setTimeout(function () { el.classList.remove('in'); setTimeout(function () { el.remove(); }, 560); }, 4200);
     return el;
   };
 

@@ -75,7 +75,7 @@
         U.h('div', { class: 'qr-txt' },
           U.h('p', { text: 'Наведите камеру телефона на код или отправьте ссылку.' }),
           U.h('p', { class: 'qr-url', text: url }))));
-      share.appendChild(NV.ui.button('Проверь родных: отправить ситуацию', 'btn-quiet btn-wide', function () { NV.screens.share(); }, 'share'));
+      share.appendChild(NV.ui.button('Отправить ситуацию родным', 'btn-quiet btn-wide', function () { NV.screens.share(); }, 'share'));
     } else {
       share.appendChild(U.h('p', { class: 'block-text', text: 'Тренажёр открыт как файл. Опубликуйте его (например, на GitHub Pages) или укажите адрес в js/config.js, и здесь появится QR-код.' }));
     }
@@ -95,7 +95,7 @@
           if (ok) { NV.store.restart(); NV.screens.start(); }
         });
       }, 'refresh'),
-      NV.ui.button('Стереть все данные', 'btn-quiet btn-wide danger-text', function () {
+      NV.ui.button('Стереть все данные', 'btn-quiet btn-wide', function () {
         NV.ui.confirm('Стереть все данные?', 'Удалятся результаты, история попыток и настройки на этом устройстве.', 'Стереть', 'Отмена').then(function (ok) {
           if (ok) { NV.store.wipe(); NV.screens.start(); }
         });

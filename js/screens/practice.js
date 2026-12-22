@@ -101,9 +101,9 @@
       btn.addEventListener('click', function () { NV.audio.unlock(); NV.engine.start(m.id); });
       ul.appendChild(U.h('li', null, btn));
     });
-    return U.h('section', { class: 'block mist' + (days >= 3 ? ' due' : '') },
-      U.h('h2', { text: 'Работа над ошибками' }),
-      U.h('p', { class: 'block-sub', text: sub }),
+    return U.h('details', { class: 'mist', open: days >= 3 },
+      U.h('summary', null, U.h('span', { text: 'Работа над ошибками' }), U.h('em', { text: String(list.length) }), U.h('span', { html: NV.icon('chevdown') })),
+      U.h('p', { text: sub }),
       ul);
   };
 })(window.NV = window.NV || {});

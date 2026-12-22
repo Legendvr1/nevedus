@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Сквозной автотест тренажёра в браузере (Playwright + Chromium).
- *   node tools/smoke-test.js [--shots папка] [--policy best|worst|random] [--only mobile|desktop]
+ *   node tools/smoke-test.js [--shots папка] [--policy best|worst|random] [--only mobile|desktop] [--part 1|2]
  *
  * Открывает index.html как файл (file://), выбирает вариант тренажёра
  * (телефон — школьник, компьютер — взрослый), проходит все ситуации, блиц,
@@ -11,6 +11,8 @@
  *  - каждая ситуация доходит до концовки, а разбор появляется после каждого выбора;
  *  - элементы не вылезают за ширину экрана телефона;
  *  - итоговый индекс считается и показывается.
+ * --part делит проверку пополам, чтобы половины можно было запустить одновременно:
+ * 1 — первая половина ситуаций, 2 — вторая половина и все остальные разделы.
  * Скриншоты сохраняются в папку --shots (по умолчанию не сохраняются).
  */
 'use strict';
@@ -23,6 +25,7 @@ const opt = (name, def) => { const i = args.indexOf('--' + name); return i !== -
 const SHOTS = opt('shots', '');
 const POLICY = opt('policy', 'mixed');
 const ONLY = opt('only', '');
+const PART = Number(opt('part', 0));
 const URL = 'file://' + path.join(__dirname, '..', 'index.html');
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -68,7 +71,7 @@ async function pickOption(page, policy) {
     const btns = [...document.querySelectorAll('.dock.in:not(.decided) .opt')];
     const info = btns.map((b, i) => {
       const t = b.querySelector('.opt-t').textContent;
-      const o = all.find((x) => x.text === t);
+      const o = all.find((x) => NV.util.nbsp(x.text) === t);
       return { i, s: o ? o.s : 0.5, v: o ? o.v : '?', t };
     });
     let pick;
@@ -83,7 +86,7 @@ async function playScenario(page, id, policy, tag) {
   const t0 = Date.now();
   await page.waitForSelector('.brief-title');
   if (tag) await shot(page, tag + '-' + id + '-0-briefing');
-  await page.click('.tv-cta .btn-primary');
+  await page.click('.brief .tv-cta .btn-primary');
   // входящий звонок сразу звонит на весь экран, остальное приходит уведомлением
   await page.waitForSelector('.ls-note.in, .call.is-ringing .call-accept');
   if (await page.$('.lockscreen:not([hidden]) .ls-note.in')) {
@@ -172,7 +175,7 @@ async function playScenario(page, id, policy, tag) {
 async function playBlitz(page, tag) {
   await page.waitForSelector('.bz-lead');
   if (tag) await shot(page, tag + '-blitz-0');
-  await page.click('.tv-cta .btn-primary, .btn-primary:has-text("Начать блиц")');
+  await page.click('.blitz .btn-primary:has-text("Начать блиц")');
   for (let i = 0; i < 12; i++) {
     await page.waitForSelector('.bz-card:not(.static)');
     if (tag && i === 0) await shot(page, tag + '-blitz-1-card');
@@ -233,12 +236,16 @@ async function runSteps(page, device, tag) {
   if (ids.length !== expected) problems.push(device.name + ': ситуаций для варианта ' + device.aud + ' ' + ids.length + ', ожидалось ' + expected);
   const policies = POLICY === 'mixed' ? ['best', 'worst', 'random'] : [POLICY];
   const scores = [];
-  for (let i = 0; i < ids.length; i++) {
+  const half = Math.ceil(ids.length / 2);
+  // во второй половине первые ситуации отмечаются пройденными без прохождения
+  if (PART === 2) await page.evaluate(({ ids, first }) => { ids.forEach((id) => NV.store.recordScenario(id, { score: 70, ending: 'x', kind: 'win', ms: 1, at: Date.now(), decisions: [{ text: 'Проверка', v: 'risky', s: 0.7, w: 1, tech: ['authority'], ch: 'call', ms: 1000 }] })); NV.engine.start(first); }, { ids: ids.slice(0, half), first: ids[half] });
+  for (let i = PART === 2 ? half : 0; i < (PART === 1 ? half : ids.length); i++) {
     const policy = policies[i % policies.length];
     scores.push(await playScenario(page, ids[i], policy, tag));
     // кнопка «Следующая» на экране концовки
     if (i < ids.length - 1) await page.click('.end-actions .btn-primary');
   }
+  if (PART === 1) return;
   // к блицу
   await page.click('.end-actions .btn-primary');
   await playBlitz(page, tag);

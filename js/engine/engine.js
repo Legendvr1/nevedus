@@ -82,9 +82,8 @@
     });
   }
 
-  /** Переключение «приложения» внутри телефона */
-  async function ensureApp(run, key) {
-    if (run.appKey === key) return run.apps[key];
+  /** Открыть «приложение» внутри телефона (без анимации) */
+  function openApp(run, key) {
     var cfg = run.sc.apps[key];
     if (!cfg) throw new Error('Нет приложения ' + key);
     Object.keys(run.apps).forEach(function (k) { run.apps[k].el.classList.add('app-hidden'); });
@@ -94,10 +93,17 @@
       run.apps[key] = app;
     }
     app.el.classList.remove('app-hidden');
-    app.el.classList.remove('app-enter'); void app.el.offsetWidth; app.el.classList.add('app-enter');
     if (app.show) app.show();
     run.appKey = key;
     NV.phone.setStatusBar(app.sb);
+    return app;
+  }
+
+  /** Переключиться на «приложение», если открыто другое */
+  async function ensureApp(run, key) {
+    if (run.appKey === key) return run.apps[key];
+    var app = openApp(run, key);
+    app.el.classList.remove('app-enter'); void app.el.offsetWidth; app.el.classList.add('app-enter');
     await run.sleep(200);
     return app;
   }
@@ -163,8 +169,11 @@
 
     /* реплики, сообщения, уведомления */
     var items = step.items || [];
+    var fromNote = run.fromNote; // сообщение из уведомления в переписке уже есть, «набирать» его незачем
+    run.fromNote = false;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
+      if (fromNote && i === 0 && it.t !== 'banner') it = Object.assign({}, it, { delay: 0, typing: 0 });
       if (it.t === 'banner') {
         await run.sleep((it.delay || 600) * run.speed());
         banners.push(NV.phone.banner(run.appsEl, Object.assign({ persist: true }, it)));
@@ -229,7 +238,7 @@
 
       await NV.feedback.show({ view: run.view, root: run.appsEl, scn: sc, fb: fbOf(o) });
       run.check();
-      banners.forEach(function (b) { b.classList.remove('in'); setTimeout(function () { b.remove(); }, 300); });
+      banners.forEach(function (b) { b.classList.remove('in'); setTimeout(function () { b.remove(); }, 560); });
       return o.next;
     }
     banners.forEach(function (b) { b.remove(); });
@@ -267,7 +276,9 @@
           if (sc.lock.clock) NV.phone.setClock(sc.lock.clock);
           run.ringFirst = true;
         } else {
-          await NV.phone.lockscreen(run.appsEl, sc.lock);
+          var firstKey = sc.steps[sc.start].app, first = sc.apps[firstKey];
+          await NV.phone.lockscreen(run.appsEl, Object.assign({ contact: first.contact }, sc.lock), function () { return openApp(run, firstKey); });
+          run.fromNote = first.type === 'chat';
         }
         run.check();
         var next = sc.start;
