@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var VERSION = 'nevedus-2.1.2';
+var VERSION = 'nevedus-2.2.0';
 var ASSETS = [
   './',
   'index.html',
@@ -24,6 +24,7 @@ var ASSETS = [
   'js/core/util.js',
   'js/core/store.js',
   'js/core/audio.js',
+  'js/core/motion.js',
   'js/vendor/qrcode.js',
   'js/data/techniques.js',
   'js/data/scenarios/01-boss.js',

@@ -49,7 +49,7 @@
             if (!label) return;
             var els = findFlagEls(p.root, id);
             els.forEach(function (el) {
-              NV.marks.mark(el, i + 1, { delay: 200 + i * 240, dim: true });
+              NV.marks.mark(el, i + 1, { delay: i * 40, dim: true });
               markedEls.push(el);
             });
             items.push({ label: label, onScreen: els.length > 0 });
@@ -247,7 +247,7 @@
           setTimeout(function () {
             NV.marks.reveal(markedEls, sheet.getBoundingClientRect().top);
             sheet.focus({ preventScroll: true });
-          }, U.reducedMotion() ? 0 : 340);
+          }, U.reducedMotion() ? 0 : 280);
         });
 
         function finish() {

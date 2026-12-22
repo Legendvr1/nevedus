@@ -65,10 +65,10 @@
 
     /* решения */
     var ul = U.h('ul', { class: 'end-decisions' });
-    result.decisions.forEach(function (d) {
+    result.decisions.forEach(function (d, i) {
       var V = NV.feedback.VERDICT[d.v];
       ul.appendChild(U.h('li', { class: 'v-' + V.cls },
-        U.h('span', { class: 'end-dot', html: NV.icon(V.icon) }),
+        U.h('span', { class: 'end-dot', style: '--i:' + Math.min(i, 8), html: NV.icon(V.icon) }),
         U.h('span', null, U.h('span', { class: 'end-d-text', text: d.text }), U.h('small', { text: V.label }))));
     });
     b.appendChild(U.h('section', { class: 'block' }, U.h('h2', { text: 'Ваши решения' }), ul));

@@ -31,10 +31,9 @@
     setTimeout(function () {
       ['d1', 'd2', 'd3'].forEach(function (id, i) {
         var el = demo.querySelector('[data-flag="' + id + '"]');
-        NV.marks.mark(el, i + 1, { delay: 300 + i * 380 });
+        NV.marks.mark(el, i + 1, { delay: i * 70 });
       });
-      legend.classList.add('in');
-    }, 500);
+    }, 420);
 
     b.appendChild(U.h('p', { class: 'start-lead', text: 'Ситуации из жизни: вам пишут, звонят и присылают ссылки. Вы решаете, как поступить, а после каждого решения видите, где был подвох и какой психологический приём на вас пробовали.' }));
 

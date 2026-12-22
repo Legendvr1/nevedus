@@ -68,6 +68,7 @@
     desk();
     offline();
     route();
+    NV.motion.launch();
     window.addEventListener('hashchange', route);
     // первый жест пользователя разрешает звук
     document.addEventListener('pointerdown', function once() { NV.audio.unlock(); document.removeEventListener('pointerdown', once); });

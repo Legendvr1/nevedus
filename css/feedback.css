@@ -13,7 +13,7 @@
   box-shadow: 0 -12px 30px -18px rgba(16, 22, 46, .55), 0 -1px 0 rgba(26, 35, 64, .08);
   font-family: var(--f-ui); color: var(--ink);
   transform: translateY(105%);
-  transition: transform calc(.34s * var(--speed)) var(--ease-out);
+  transition: transform calc(.28s * var(--speed)) var(--ease-out);
 }
 .dock.in { transform: none; }
 .dock.out { transform: translateY(105%); }
@@ -36,13 +36,20 @@
 .dock-slot .dock-prompt { color: rgba(255, 255, 255, .72); }
 
 .dock-timer { margin: -2px 4px 10px; }
-.dock-timer-track { display: block; height: 6px; border-radius: 3px; background: rgba(214, 31, 60, .16); overflow: hidden; }
-.dock-timer-bar { display: block; height: 100%; background: var(--pen); transform-origin: left; transition: transform 1s linear; }
+/* время уходит — красная черта становится длиннее: она рисуется сама,
+   пока человек думает, ждать её не нужно */
+.dock-timer-track { position: relative; display: block; height: 10px; }
+.dock-timer-track::before, .dock-timer-bar {
+  content: ""; position: absolute; inset: 0;
+  background: var(--pen);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C28 2 52 8 84 5S138 3 166 6 222 7 250 4 300 6 318 4' fill='none' stroke='%23000' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C28 2 52 8 84 5S138 3 166 6 222 7 250 4 300 6 318 4' fill='none' stroke='%23000' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.dock-timer-track::before { opacity: .16; }
+.dock-timer-bar { clip-path: inset(0 calc(var(--left, 1) * 100%) 0 0); transition: clip-path 1s linear; }
 .dock-timer-label { display: block; margin-top: 5px; font-size: 0.78rem; font-weight: 600; color: var(--pen); font-variant-numeric: tabular-nums; }
 .dock-timer.low .dock-timer-label { animation: blink .5s infinite; }
 .dock-timer.expired .dock-timer-label { animation: none; }
-.dock-slot .dock-timer-track { background: rgba(255, 93, 114, .22); }
-.dock-slot .dock-timer-bar { background: #FF5D72; }
+.dock-slot .dock-timer-track::before, .dock-slot .dock-timer-bar { background: #FF5D72; }
 .dock-slot .dock-timer-label { color: #FF9AA6; }
 
 .dock-opts { display: grid; gap: 8px; }
@@ -94,7 +101,7 @@
   box-shadow: 0 -18px 40px -14px rgba(10, 14, 30, .55);
   font-family: var(--f-ui); color: var(--ink);
   transform: translateY(102%);
-  transition: transform calc(.36s * var(--speed)) var(--ease-out), max-height .3s var(--ease-out);
+  transition: transform calc(.3s * var(--speed)) var(--ease-out), max-height .3s var(--ease-out);
 }
 .fb-sheet.in { transform: none; }
 .fb-sheet.out { transform: translateY(102%); }
@@ -140,7 +147,7 @@
   border: 2.5px solid currentColor;
   border-radius: 12px 16px 10px 18px / 16px 10px 18px 12px;
   transform: rotate(-2.5deg);
-  animation: stamp calc(.4s * var(--speed)) .1s var(--ease-out) both;
+  animation: stamp calc(.2s * var(--speed)) .08s ease-in both;
 }
 .fb-stamp .ic { width: 20px; height: 20px; }
 .v-safe .fb-stamp { color: var(--safe); }
@@ -195,23 +202,23 @@
 .mk-pos { position: relative; }
 .mk-layer { position: absolute; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
 .mk-svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.mk-dim { fill: rgba(14, 18, 30, .42); opacity: 0; transition: opacity calc(.3s * var(--speed)); }
+.mk-dim { fill: rgba(14, 18, 30, .42); opacity: 0; transition: opacity calc(.18s * var(--speed)); }
 .mk-layer.dimmed .mk-dim { opacity: 1; }
 
 .mk-box {
   fill: none; stroke: var(--pen); stroke-width: 2.5;
   stroke-dasharray: 1; stroke-dashoffset: 1;
-  animation: mk-draw calc(.45s * var(--speed) + .01s) var(--mk-delay, 0ms) ease-out forwards;
+  animation: mk-draw calc(.16s * var(--speed) + .01s) var(--mk-delay, 0ms) ease-out forwards;
 }
 .mk-line {
   stroke: var(--pen); stroke-width: 2; stroke-linecap: round;
   stroke-dasharray: 1; stroke-dashoffset: 1;
-  animation: mk-draw calc(.35s * var(--speed) + .01s) var(--mk-delay, 0ms) ease-out forwards;
+  animation: mk-draw calc(.14s * var(--speed) + .01s) var(--mk-delay, 0ms) ease-out forwards;
 }
-.mk-tint { fill: rgba(214, 31, 60, .13); opacity: 0; animation: mk-fade .3s var(--mk-delay, 0ms) forwards; }
+.mk-tint { fill: rgba(214, 31, 60, .13); opacity: 0; animation: mk-fade .14s var(--mk-delay, 0ms) forwards; }
 .mk-dark .mk-box, .mk-dark .mk-line { stroke: #FF8A95; }
 .mk-dark .mk-tint { fill: rgba(255, 138, 149, .2); }
-.mk-dashed .mk-box, .mk-dashed .mk-line { stroke-dasharray: 6 5; stroke-dashoffset: 0; animation: mk-fade .3s var(--mk-delay, 0ms) both; }
+.mk-dashed .mk-box, .mk-dashed .mk-line { stroke-dasharray: 6 5; stroke-dashoffset: 0; animation: mk-fade .16s var(--mk-delay, 0ms) both; }
 @keyframes mk-draw { to { stroke-dashoffset: 0; } }
 @keyframes mk-fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -223,7 +230,7 @@
   font-family: var(--f-ui); font-size: 12.5px; font-weight: 700; line-height: 1;
   box-shadow: 0 0 0 2px #fff;
   opacity: 0;
-  animation: mk-pop calc(.25s * var(--speed) + .01s) calc(var(--mk-delay, 0ms) + .3s) ease-out forwards;
+  animation: mk-pop calc(.16s * var(--speed) + .01s) calc(var(--mk-delay, 0ms) + .06s) ease-out forwards;
 }
 .mk-inl {
   display: inline-grid; place-items: center;
@@ -233,7 +240,7 @@
   font-family: var(--f-ui); font-size: 11.5px; font-weight: 700; line-height: 1; font-style: normal; text-decoration: none;
   position: relative; z-index: 16;
   opacity: 0;
-  animation: mk-pop calc(.25s * var(--speed) + .01s) calc(var(--mk-delay, 0ms) + .3s) ease-out forwards;
+  animation: mk-pop calc(.16s * var(--speed) + .01s) calc(var(--mk-delay, 0ms) + .06s) ease-out forwards;
 }
 .mk-inl-miss { background: transparent; color: var(--pen); box-shadow: inset 0 0 0 1.5px var(--pen); }
 .mk-inl.mk-blink { animation: mk-blink .5s 3 ease-in-out; opacity: 1; }

@@ -197,6 +197,17 @@ img, svg { display: block; }
 }
 .screen[data-sb="light"] .nav-pill, .screen[data-sb="lock"] .nav-pill { --pill-color: rgba(255, 255, 255, .7); }
 
+/* ---------- Запуск ----------
+   На мгновение виден рабочий стол со значком, из которого раскрывается приложение. */
+
+.launch {
+  position: absolute; inset: 0; z-index: 0;
+  display: grid; place-items: center;
+  --w0: #4A6A83; --w1: #557892; --w2: #3F617B; --w3: #33536B; --w4: #2A465C;
+}
+.launch .ls-wall { position: absolute; inset: 0; }
+.launch-ic { position: relative; width: 76px; height: 76px; }
+
 /* ---------- Слои ---------- */
 
 .stage { position: absolute; inset: 0; z-index: 1; }
@@ -208,8 +219,8 @@ img, svg { display: block; }
   --top-safe: 32px;   /* место под статус-бар */
   --bottom-safe: 18px;/* место под полоску жестов */
 }
-.view.enter { animation: view-in calc(.32s * var(--speed)) var(--ease-out) both; }
-.view.enter-back { animation: view-in-back calc(.32s * var(--speed)) var(--ease-out) both; }
+.view.enter { animation: view-in calc(.26s * var(--speed)) var(--ease-out) both; }
+.view.enter-back { animation: view-in-back calc(.26s * var(--speed)) var(--ease-out) both; }
 .view.leave { animation: view-out calc(.22s * var(--speed)) ease-in both; pointer-events: none; }
 @keyframes view-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @keyframes view-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }

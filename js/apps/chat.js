@@ -214,9 +214,11 @@
             var len = U.plain(item.text || '').length;
             var typing = item.typing !== undefined ? item.typing : U.clamp(500 + len * 22, 700, 2600);
             await ctx.sleep((item.delay !== undefined ? item.delay : 350) * speed);
-            if (theme !== 'sms') showTyping();
-            await ctx.sleep(typing * speed);
-            hideTyping();
+            if (typing > 0) {
+              if (theme !== 'sms') showTyping();
+              await ctx.sleep(typing * speed);
+              hideTyping();
+            }
           } else {
             await ctx.sleep((item.delay !== undefined ? item.delay : 300) * speed);
           }
