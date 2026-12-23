@@ -52,8 +52,22 @@
     else NV.screens.start();
   }
 
+  /*
+   * Сайт сначала открывается из памяти устройства, а новая версия скачивается следом.
+   * Если человек ещё ничего не нажал, страница сразу открывается с ней,
+   * если уже начал — новая версия появится при следующем открытии.
+   */
   function offline() {
     if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
+    var update = !!navigator.serviceWorker.controller; // не первое открытие на этом устройстве
+    ['pointerdown', 'keydown', 'wheel'].forEach(function (ev) {
+      document.addEventListener(ev, function () { update = false; }, { once: true, capture: true, passive: true });
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!update) return;
+      update = false;
+      location.reload();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () { /* офлайн-режим необязателен */ });
     });

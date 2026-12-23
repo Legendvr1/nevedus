@@ -5,7 +5,7 @@
 window.NV = window.NV || {};
 window.NV.config = {
   appName: 'НеВедусь',
-  version: '2.3.0',
+  version: '2.3.1',
   year: 2026,
   // Адрес опубликованного сайта (GitHub Pages). Если пусто — берётся текущий адрес страницы.
   siteUrl: 'https://legendvr1.github.io/nevedus/'

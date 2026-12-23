@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var VERSION = 'nevedus-2.3.0';
+var VERSION = 'nevedus-2.3.1';
 var ASSETS = [
   './',
   'index.html',
@@ -203,8 +203,12 @@ var ASSETS = [
   'audio/voice/fe1bca4a.mp3'
 ];
 
+/* Браузер 10 минут отдаёт файлы сайта из своего кэша. Без сверки с сервером
+   прежние файлы сохранились бы здесь под номером новой версии. */
+function fresh(url) { return new Request(url, { cache: 'no-cache' }); }
+
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ASSETS.map(fresh)); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -218,7 +222,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   /* Настройки (автор, школа, адрес) правят после публикации: сначала сеть, кэш — только без интернета */
   if (/\/js\/config\.js$/.test(new URL(req.url).pathname)) {
-    e.respondWith(fetch(req).then(function (res) {
+    e.respondWith(fetch(fresh(req.url)).then(function (res) {
       if (res && res.ok) {
         var copy = res.clone();
         caches.open(VERSION).then(function (c) { c.put(req, copy); });

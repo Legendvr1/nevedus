@@ -224,7 +224,7 @@
 
   /** Уведомления, которые лежат поверх приложения */
   function covers(host) {
-    return U.$$('.banner.in, .call-sms', host);
+    return U.$$('.banner.in, .call-sms', host).filter(function (c) { return !c.closest('.app-hidden'); }); // уведомление закончившегося звонка ничего не закрывает
   }
 
   /** Видимая часть элемента: длинный адрес и лента обрезаны своими контейнерами */
